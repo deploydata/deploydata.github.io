@@ -213,7 +213,6 @@ body:has(.camino){background:var(--azul)}
 .cuenta div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--linea)}.cuenta dd{margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cuenta .total{border:0;align-items:baseline;font-weight:700}.cuenta .total dd{font-size:24px;letter-spacing:-.01em}
 .mostrador svg{display:block;height:236px;width:auto;max-width:100%;margin:0 0 -6px -4px}
-.hora{fill:var(--noche);font-size:11px;font-weight:650}.hora .grande{font-size:22.5px;font-weight:720;font-stretch:112%;letter-spacing:-.02em} /* pintada en el frente del mostrador, en su misma perspectiva */
 @media(prefers-reduced-motion:no-preference){.ruta .puesto{opacity:.35;transition:opacity .5s}.ruta li.va .puesto{opacity:1}}
 @media(max-width:1000px){.ruta{gap:0 24px}.cuenta{font-size:16px;padding-inline:14px}.cuenta div{gap:8px}}
 @media(max-width:860px){
