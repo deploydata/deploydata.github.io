@@ -28,7 +28,7 @@ const CAM_MOVIL = [
   { x: 15.5, z: -15.5, ancho: 16, giro: 40, sube: 50 },
   { x: 29, z: -15.5, ancho: 13, giro: 52, sube: 48 },
   { x: 26, z: -36, ancho: 15, giro: 36, sube: 46 },
-  { x: 43.4, z: -38.4, ancho: 25, giro: 40, sube: 44 },
+  { x: 24.2, z: -21.9, ancho: 70, giro: 33, sube: 62 }, // el negocio entero: de la primera caja a las torres
 ];
 
 export function crearMundo(lienzo, { quieto = false } = {}) {
@@ -36,7 +36,7 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
   const s = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 220);
   s.add(new T.HemisphereLight(0xffffff, 0x5068ff, 2.1));
-  const sol = new T.DirectionalLight(0xffffff, 1.9), LADO = innerWidth <= 1000 ? 30 : 36;
+  const sol = new T.DirectionalLight(0xffffff, 1.9), LADO = innerWidth <= 1000 ? 42 : 36;
   // La luz acompaña a la cámara, pero avanza de a un punto entero del mapa de sombras: si no, el borde de cada sombra vibra
   const haciaSol = new T.Vector3(14, 44, 34), solX = new T.Vector3(0, 1, 0).cross(haciaSol).normalize(), solY = haciaSol.clone().normalize().cross(solX), punto = LADO * 2 / 2048;
   const alumbrar = (x, z) => {
@@ -189,7 +189,8 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     // Mientras el camión anda, la cámara va con él
     const sigo = v > 3 && v < 4 ? suave(Math.min(1, Math.sin((v - 3) * Math.PI) * 1.6)) : 0, tx = lerp(en('x'), 28, sigo), tz = lerp(en('z'), camion.position.z - .6, sigo), asp = W / H; let alto, corre = 0;
     // En celular se aleja al salir de una parada y se acerca mientras el hueco sube, al ritmo del dedo
-    if (movil) alto = lerp(A.ancho, B.ancho, n ? f : 1 - (1 - (c - n)) ** 1.6) * (1 + (n ? .55 * Math.sin(Math.PI * (c - n) ** .8) : 0)) * Math.max(1 / asp, .8 / Math.max(.2, .46 - 72 / H));
+    // En el último tramo solo se aleja, siempre en el mismo sentido, hasta mostrar el negocio entero
+    if (movil) alto = (n === 5 ? A.ancho * (B.ancho / A.ancho) ** f : lerp(A.ancho, B.ancho, n ? f : 1 - (1 - (c - n)) ** 1.6) * (1 + (n ? .55 * Math.sin(Math.PI * (c - n) ** .8) : 0))) * Math.max(1 / asp, (n === 5 ? lerp(.8, .55, f) : .8) / Math.max(.2, .46 - 72 / H)); // el negocio entero es más ancho que alto
     else alto = Math.max(en('ancho') + Math.sin(f * Math.PI) * 2.5, 13 * (W / 2) / (H - 84)) * H / (W / 2);
     cam.top = alto / 2; cam.bottom = -alto / 2; cam.right = alto * asp / 2; cam.left = -cam.right;
     if (movil) { centro = dt === Infinity ? centroMeta : lerp(centro, centroMeta, 1 - Math.exp(-dt * 14)); cam.setViewOffset(W, H, 0, H * (.5 - centro), W, H); }
@@ -232,6 +233,12 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     get dibujos() { return r.info.render.calls; },
     // Para revisar la maqueta: pares de unidades que ocupan el mismo lugar
     choques() { const o = []; for (let a = 0; a < unidades.length; a++) for (let b = a + 1; b < unidades.length; b++) { const A = unidades[a], B = unidades[b], d = ['x', 'y', 'z'].map(e => A.semi[e] + B.semi[e] - Math.abs(A.g.position[e] + A.medio[e] - B.g.position[e] - B.medio[e])); if (Math.min(d[0], d[2]) > .05 && d[1] > .1) o.push([A, B].map(q => q.g.position.x.toFixed(1) + ',' + q.g.position.z.toFixed(1)).join(' con ')); } return o; },
+    // Para encuadrar todo: bordes de la maqueta vistos desde un giro y una altura, y el punto del piso que queda en el medio
+    limites(giro, sube) {
+      const g = giro * Math.PI / 180, a = Math.atan2(sube - 2, 70), D = [Math.cos(g), 0, -Math.sin(g)], A = [-Math.sin(g) * Math.sin(a), Math.cos(a), -Math.cos(g) * Math.sin(a)], b = [1e9, -1e9, 1e9, -1e9];
+      for (const u of unidades) for (let i = 0; i < 8; i++) { const q = ['x', 'y', 'z'].map((e, j) => u.g.position[e] + u.medio[e] + u.semi[e] * (i >> j & 1 ? 1 : -1)), X = q[0] * D[0] + q[2] * D[2], Y = q[0] * A[0] + (q[1] - 2) * A[1] + q[2] * A[2]; b[0] = Math.min(b[0], X); b[1] = Math.max(b[1], X); b[2] = Math.min(b[2], Y); b[3] = Math.max(b[3], Y); }
+      const X = (b[0] + b[1]) / 2, Z = -(b[2] + b[3]) / 2 / Math.sin(a); return { ancho: b[1] - b[0], alto: b[3] - b[2], x: X * Math.cos(g) + Z * Math.sin(g), z: -X * Math.sin(g) + Z * Math.cos(g) };
+    },
     // Imagen fija de una parada. angosto = encuadre de celular
     foto(x, w = 1600, h = 900, angosto = w <= 1000) { v = meta = x; W = w; H = h; movil = angosto; r.setPixelRatio(1); r.setSize(w, h, false); posar(1); r.render(s, cam); const u = lienzo.toDataURL('image/png'); medir(); return u; },
   };
