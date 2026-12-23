@@ -239,7 +239,7 @@ function contacto() {
   <label class="campo"><span>Nombre de la empresa <i>(opcional)</i></span><input id="empresa" name="empresa" autocomplete="organization" maxlength="120"></label>
   <label class="campo"><span>Email</span><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" autocapitalize="off" spellcheck="false" aria-describedby="e-email"><small id="e-email"></small></label>
   <label class="campo"><span>Celular con WhatsApp</span><input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" aria-describedby="e-celular"><small id="e-celular">Con el email o el celular alcanza.</small></label>
-  <label class="acepto"><input type="checkbox" id="novedades" name="novedades"><span>Quiero recibir por email promociones, lanzamientos y novedades de Deploy Data. Puedo darme de baja cuando quiera.</span></label>
+  <label class="acepto"><input type="checkbox" id="novedades" name="novedades"><span>Quiero recibir por email información sobre Deploy Data, novedades y lanzamientos. Puedo darme de baja cuando quiera.</span></label>
   <label class="trampa" aria-hidden="true">Sitio web<input name="web" tabindex="-1" autocomplete="off"></label>
   <button class="boton">Pedir mi demo</button><small id="e-envio" role="alert" class="legal" style="display:block"></small>
   <p class="legal">Usamos estos datos para coordinar la demo y responderte. No los compartimos con terceros para publicidad. <a href="privacidad.html">Privacidad</a></p>`;
