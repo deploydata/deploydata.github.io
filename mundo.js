@@ -36,9 +36,15 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
   const s = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 220);
   s.add(new T.HemisphereLight(0xffffff, 0x5068ff, 2.1));
-  const sol = new T.DirectionalLight(0xffffff, 1.9);
-  sol.castShadow = true; sol.shadow.mapSize.setScalar(innerWidth <= 820 ? 1024 : 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .04;
-  Object.assign(sol.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, near: 1, far: 140 });
+  const sol = new T.DirectionalLight(0xffffff, 1.9), LADO = innerWidth <= 1000 ? 30 : 36;
+  // La luz acompaña a la cámara, pero avanza de a un punto entero del mapa de sombras: si no, el borde de cada sombra vibra
+  const haciaSol = new T.Vector3(14, 44, 34), solX = new T.Vector3(0, 1, 0).cross(haciaSol).normalize(), solY = haciaSol.clone().normalize().cross(solX), punto = LADO * 2 / 2048;
+  const alumbrar = (x, z) => {
+    const p = sol.target.position.set(x, 0, z), a = p.dot(solX), b = p.dot(solY);
+    p.addScaledVector(solX, Math.round(a / punto) * punto - a).addScaledVector(solY, Math.round(b / punto) * punto - b); sol.position.copy(p).add(haciaSol);
+  };
+  sol.castShadow = true; sol.shadow.mapSize.setScalar(2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .04;
+  Object.assign(sol.shadow.camera, { left: -LADO, right: LADO, top: LADO, bottom: -LADO, near: 1, far: 140 });
   s.add(sol, sol.target);
 
   const mats = {}, M = c => mats[c] ??= new T.MeshLambertMaterial({ color: c });
@@ -147,13 +153,13 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     for (const [im, i, m] of u.fijas) { im.setMatrixAt(i, mt.multiplyMatrices(mk, m)); im.instanceMatrix.needsUpdate = true; }
   }
 
-  let v = -1, meta = -1, salto = 0, vivo = true, raf = 0, antes = 0, W = 1, H = 1, movil = false, centro = .27, centroMeta = .27, px = 0, py = 0, dx = 0, dy = 0;
+  let v = -1, meta = -1, salto = 0, vivo = true, raf = 0, antes = 0, W = 1, H = 1, movil = false, nitidez = 2, lentos = 0, centro = .27, centroMeta = .27, px = 0, py = 0, dx = 0, dy = 0;
   const lerp = (a, b, k) => a + (b - a) * k, suave = k => k * k * (3 - 2 * k), lim = (x, a, b) => Math.min(b, Math.max(a, x));
   const der = new T.Vector3(), arr = new T.Vector3(), atr = new T.Vector3(), foco = new T.Vector3();
 
   function medir() {
     const b = lienzo.parentElement.getBoundingClientRect(); W = b.width || 1; H = b.height || 1; movil = innerWidth <= 1000;
-    r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.5 : 1.75)); r.setSize(W, H, false);
+    r.setPixelRatio(Math.min(devicePixelRatio, movil ? nitidez : 1.75)); r.setSize(W, H, false);
   }
   // dt = Infinity deja todo en su lugar final, sin transición
   function posar(t, dt = Infinity) {
@@ -173,7 +179,7 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     piston.position.y = 4.9 - prensa * .9; plato.position.y = 3.6 - prensa * .9;
     if (!quieto) {
       precios.forEach((m, j) => { m.scale.y = .46 * Math.max(.06, Math.abs(Math.cos(Math.PI * suave(lim((t * .5 - j * .12) % 2.4, 0, 1))))); });
-      auto.position.x = 12.2 + Math.sin(t * .45) * 1.6; auto.rotation.y = Math.cos(t * .45) < 0 ? Math.PI : 0;
+      auto.position.x = 12.2 + Math.sin(t * .45) * 1.6; // va y vuelve marcha atrás: girar en la punta se veía como un salto
     }
     const sube = v < 0 ? .5 : suave(lim((v - 4.15) / .7, 0, 1));
     torre.forEach(([m, h], j) => { const e = Math.max(.4, h * suave(lim(sube * 1.5 - j * .22, 0, 1))); m.scale.y = e; m.position.y = .5 + e / 2; });
@@ -191,7 +197,7 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     dx = lerp(dx, px, .06); dy = lerp(dy, py, .06);
     const g = (en('giro') + dx * 6) * Math.PI / 180; foco.set(tx, 2, tz);
     cam.position.set(tx + 70 * Math.sin(g), en('sube') + dy * 4, tz + 70 * Math.cos(g)); cam.lookAt(foco); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    sol.target.position.set(tx, 0, tz); sol.position.set(tx + 14, 44, tz + 34);
+    alumbrar(tx, tz);
 
     // Qué unidades entran completas en su mitad
     cam.matrixWorld.extractBasis(der, arr, atr); const px1 = H / alto, L = W / 2 + 14, R = W - 14, S = 78, I = H - 14, paso = dt === Infinity ? 1 : 1 - Math.exp(-dt * 8);
@@ -209,6 +215,8 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     raf = 0; const t = ms / 1000, dt = Math.min(.25, t - antes || .016); antes = t;
     v = quieto ? meta : lerp(v, meta, 1 - Math.exp(-dt * 7)); if (salto < 1 && salto > 0) salto = Math.min(1, salto + dt * 1.5);
     posar(t, quieto ? Infinity : dt); r.render(s, cam);
+    // Si el celular no llega a dibujar a tiempo, se baja la nitidez: importa más que se mueva parejo
+    if (movil && nitidez > 1.25 && dt < .2) { lentos = dt > .038 ? lentos + 1 : Math.max(0, lentos - .5); if (lentos > 24) { nitidez = 1.25; lentos = 0; medir(); posar(t); r.render(s, cam); } }
     if (vivo && !quieto) pedir();
   }
   const pedir = () => { raf ||= requestAnimationFrame(cuadro); };
