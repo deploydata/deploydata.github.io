@@ -56,7 +56,7 @@ function reflejar() {
 }
 function verCaso(v) { const elegido = v; // sin elección se ve un ejemplo, pero ningún botón queda marcado
   if (!v || !$('#caso-' + v)) v = $$('.casos').find(c => !c.hidden)?.dataset.casos;
-  $$('.casos').forEach(c => { c.hidden = c.dataset.casos !== v; }); $$('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === elegido)); $('#lugar').textContent = $('#caso-' + v).dataset.lugar;
+  $$('.casos').forEach(c => { const estaba = !c.hidden; c.hidden = c.dataset.casos !== v; if (!estaba && !c.hidden) $('.dia', c).scrollLeft = 0; }); $$('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === elegido)); $('#lugar').textContent = $('#caso-' + v).dataset.lugar;
 }
 
 /* ── Portada y recorrido ───────────────────────────────────────── */
@@ -72,11 +72,21 @@ $$('[data-tab]').forEach(b => { b.onclick = () => lead ? verCaso(b.dataset.tab) 
 { // Un día: tocar un objeto lo pasa del papel al sistema. La llave cambia el día entero.
   const llave = $('#llave'), poner = (g, si) => g.setAttribute('aria-pressed', si), ver = () => { const v = $$('.casos:not([hidden]) .giro'); llave.setAttribute('aria-checked', v.every(g => g.getAttribute('aria-pressed') === 'true')); };
   let tocado = false;
-  $$('.giro').forEach(g => { g.onclick = () => { tocado = true; poner(g, g.getAttribute('aria-pressed') !== 'true'); ver(); evento('escena', 'dia'); }; });
+  $$('.giro').forEach(g => { g.onclick = () => { if (junto.matches) return; tocado = true; poner(g, g.getAttribute('aria-pressed') !== 'true'); ver(); evento('escena', 'dia'); }; });
   llave.onclick = () => { tocado = true; const si = llave.getAttribute('aria-checked') !== 'true'; llave.setAttribute('aria-checked', si); $$('.casos').forEach(c => $$('.giro', c).forEach((g, i) => setTimeout(() => poner(g, si), quieto ? 0 : i * 110))); evento('escena', 'dia'); };
   $$('.pasa').forEach(b => { b.onclick = () => { trabasListas = true; cambiar('trabas', b.dataset.pasa); }; });
+  // Celular: los dos lados se ven juntos, así que las tarjetas no se dan vuelta. Las horas dicen dónde estás y llevan a cada momento
+  const junto = matchMedia('(max-width:620px)');
+  $$('.casos').forEach(c => {
+    const dia = $('.dia', c), es = $$('.escena', dia), borde = () => es[0].offsetLeft, marcar = i => hs.forEach((h, j) => h.setAttribute('aria-current', i === j));
+    const hs = es.map((e, i) => crear('button', { type: 'button', textContent: $('time', e).textContent, onclick: () => { dia.scrollTo({ left: e.offsetLeft - borde(), behavior: quieto ? 'auto' : 'smooth' }); } })), horas = crear('div', { className: 'horas' });
+    horas.setAttribute('role', 'group'); horas.setAttribute('aria-label', 'Momentos del día'); horas.append(...hs); dia.before(horas); marcar(0);
+    dia.addEventListener('scroll', () => { if (!junto.matches) return; const x = dia.scrollLeft + borde(); marcar(es.reduce((m, e, i) => Math.abs(e.offsetLeft - x) < Math.abs(es[m].offsetLeft - x) ? i : m, 0)); if (dia.scrollLeft > 40) evento('escena', 'dia'); }, { passive: true });
+  });
+  const alternar = () => $$('.giro').forEach(g => { g.dataset.dice ||= g.getAttribute('aria-label'); if (junto.matches) { g.tabIndex = -1; g.setAttribute('role', 'group'); g.removeAttribute('aria-label'); g.removeAttribute('aria-pressed'); } else { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.setAttribute('aria-label', g.dataset.dice); poner(g, false); } });
+  const alCambiar = () => { alternar(); if (!junto.matches) llave.setAttribute('aria-checked', false); }; if (junto.matches) alternar(); junto.addEventListener('change', alCambiar);
   // La primera se asoma sola una vez y vuelve, para que se entienda que se puede tocar
-  if (!quieto) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); const g = $('.casos:not([hidden]) .giro'); setTimeout(() => { if (!tocado) poner(g, true); }, 1300); setTimeout(() => { if (!tocado) poner(g, false); }, 3900); } }, { threshold: .5 }).observe($('.casos:not([hidden]) .giro'));
+  if (!quieto && !junto.matches) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); const g = $('.casos:not([hidden]) .giro'); setTimeout(() => { if (!tocado && !junto.matches) poner(g, true); }, 1300); setTimeout(() => { if (!tocado && !junto.matches) poner(g, false); }, 3900); } }, { threshold: .5 }).observe($('.casos:not([hidden]) .giro'));
 }
 { // Qué ve cada puesto: ejemplo de permisos
   const R = { Mostrador: 'Facturación, clientes y consulta de stock', Depósito: 'Entregas pendientes, recuentos y transferencias', Chofer: 'Mis viajes, mis repartos y cobranzas en ruta', Dueño: 'Todo, con costos y rentabilidad' };

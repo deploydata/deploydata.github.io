@@ -190,7 +190,6 @@ body:has(.camino){background:var(--azul)}
 .pasa{justify-self:start;align-self:start;margin-top:14px;min-height:44px;padding:0 15px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-weight:650;transition:background .18s,color .18s}
 .pasa:hover{background:#ffffff26}.pasa[aria-pressed=true]{background:var(--carton);border-color:var(--carton);color:var(--noche)}
 @media(max-width:1100px){.dia{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 26px}}
-@media(max-width:620px){.dia{grid-template-columns:minmax(0,1fr);gap:44px}.llave{gap:10px;font-size:16px}}
 
 .fuera{margin-top:26px;color:var(--suave)}
 @keyframes entrar{from{opacity:0;transform:translateY(10px)}}
@@ -207,8 +206,8 @@ body:has(.camino){background:var(--azul)}
 .vale{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center;background:var(--carton);color:var(--noche);border-radius:14px;padding:18px 20px;margin-top:10px}
 .vale .cajita{grid-row:span 2;background:linear-gradient(90deg,transparent 40%,var(--carton) 40% 60%,transparent 60%) top/100% 45% no-repeat,var(--noche);width:36px;height:34px;border-radius:5px}.vale b{font-size:20px;font-weight:720;line-height:1.2}
 @media(prefers-reduced-motion:no-preference){.charla>*{opacity:0;transform:translateY(14px)}.charla.va>*{opacity:1;transform:none;transition:opacity .45s,transform .6s var(--sale)}.charla.va>:nth-child(2){transition-delay:.7s}.charla.va>:nth-child(3){transition-delay:1.4s}.charla.va>:nth-child(4){transition-delay:2.1s}}
-/* En una columna la charla va antes de la explicación: primero se ve, después se cuenta y se elige */
-@media(max-width:860px){.retiro>.ancho{grid-template-columns:minmax(0,1fr);gap:0}.retiro>.ancho>div:first-child{display:contents}.charla{order:1;margin-top:30px}.retiro .pronto+p{order:2;margin-top:32px}.retiro .boton{order:3;justify-self:start}}
+/* En una columna: título y explicación juntos, después el ejemplo y al final el botón */
+@media(max-width:860px){.retiro>.ancho{grid-template-columns:minmax(0,1fr);gap:0}.retiro>.ancho>div:first-child{display:contents}.charla{order:1;margin-top:30px}.retiro .boton{order:2;justify-self:start}}
 
 .paraquien{padding-block:clamp(64px,9vw,120px)}
 .dos{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px 72px}
@@ -234,8 +233,29 @@ body:has(.camino){background:var(--azul)}
 /* Hoy y con Deploy Data: cada lado con su texto. «Nos pasa» solo tiene sentido del lado de hoy */
 .sale{display:grid}.sale p{grid-area:1/1;transition:opacity .3s}.sale .ahora{opacity:0;visibility:hidden}
 .giro[aria-pressed=true]~.sale .antes,.giro[aria-pressed=true]~.pasa{opacity:0;visibility:hidden}.giro[aria-pressed=true]~.sale .ahora{opacity:1;visibility:visible}
-/* En una sola columna lo que no se ve no ocupa lugar: así el espacio entre horarios es el mismo en los dos modos */
-@media(max-width:620px){.escena{grid-template-rows:none;grid-row:auto}.giro[aria-pressed=true]~.pasa,.giro[aria-pressed=true]~.sale .antes{display:none}}
+/* Celular: cada tarjeta muestra hoy y con Deploy Data juntos, y el día se recorre de costado. No hay que ir y volver a la llave ni recordar nada */
+.horas{display:none}
+@media(max-width:620px){
+  .llave{display:none}.casos{margin-top:22px}
+  .horas{display:flex;justify-content:space-between;margin-bottom:12px}
+  .horas button{min-width:64px;min-height:44px;padding:0;border:0;background:none;color:#fff;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.72;transition:opacity .2s}
+  .horas button::after{content:"";display:block;height:4px;border-radius:2px;margin-top:3px;background:var(--carton);transform:scaleX(0);transition:transform .35s var(--sale)}
+  .horas [aria-current=true]{opacity:1;font-weight:720}.horas [aria-current=true]::after{transform:none}
+  .dia{--borde:max(5vw,16px);grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc(100vw - var(--borde)*2 - 26px);grid-template-rows:repeat(8,auto);gap:0 14px;margin-inline:calc(var(--borde)*-1);padding-inline:var(--borde);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--borde);scrollbar-width:none}
+  .dia::-webkit-scrollbar{display:none}
+  .escena{grid-template-rows:subgrid;grid-row:1/span 8;scroll-snap-align:start;scroll-snap-stop:always}
+  .escena time{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .escena .giro,.escena .sale{display:contents}
+  .escena .dice{grid-row:1;margin-bottom:14px;padding:11px 15px 12px}.dice q{font-size:18px}
+  .escena::before,.escena::after{font-weight:680;font-size:16px;line-height:1.2;padding-bottom:7px}
+  .escena::before{content:"Hoy";grid-row:2}.escena::after{content:"Con Deploy Data";grid-row:5}
+  .escena .cara{position:relative;inset:auto;transform:none!important;backface-visibility:visible;-webkit-backface-visibility:visible;color:var(--tinta)}
+  .escena .hoy{grid-row:3;padding-block:14px 10px}.escena .erp{grid-row:6;padding-block:12px 5px}
+  .escena .chat i{margin-bottom:6px;line-height:28px}.escena .chat i:last-child{margin:0}.escena .precio{padding-block:8px}.escena .precio i:nth-child(2){font-size:34px}
+  .escena .sale p{grid-area:auto;opacity:1!important;visibility:visible!important;font-size:16px;line-height:1.38;padding-top:8px}
+  .escena .sale .antes{grid-row:4;padding-bottom:18px}.escena .sale .ahora{grid-row:7}
+  .escena .pasa{grid-row:8;opacity:1!important;visibility:visible!important}
+}
 .chips:not(.todos) .extra:not([aria-pressed=true]){display:none}.mas{padding-inline:6px}
 @media(min-width:701px){#tabs-rubro .chip.extra{display:block!important}#tabs-rubro .mas{display:none}}
 
