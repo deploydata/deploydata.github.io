@@ -30,7 +30,7 @@ let lead = null, editando = null, trabasListas = false, atajo = false, mundo = n
 /* ── Conexión ──────────────────────────────────────────────────── */
 const sesion = (() => { try { return sessionStorage.dd ||= crypto.randomUUID(); } catch { return crypto.randomUUID(); } })();
 const inicio = Date.now(); let hayServidor = false;
-const conexion = fetch('api/estado').then(r => r.ok ? r.json() : null).then(j => { hayServidor = j?.ok === true; }).catch(() => {}).then(() => { if (!hayServidor) $$('#aviso,#aviso-demo').forEach(a => { a.hidden = false; }); });
+const conexion = fetch('api/estado').then(r => r.ok ? r.json() : null).then(j => { hayServidor = j?.ok === true; }).catch(() => {});
 const visto = new Set();
 async function evento(tipo, dato = '') { const k = tipo + dato; if (visto.has(k)) return; visto.add(k); await conexion; if (hayServidor) fetch('api/eventos', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sesion, tipo, dato }) }).catch(() => {}); }
 const origen = (() => { const q = new URLSearchParams(location.search), o = {}; for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) if (q.get(k)) o[k] = q.get(k).slice(0, 120); try { if (document.referrer && new URL(document.referrer).host !== location.host) o.referente = new URL(document.referrer).host; } catch {} return o; })();
