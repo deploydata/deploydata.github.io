@@ -102,7 +102,7 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
   const com = grupo(24.1, -38.6);
   caja(com, C.blanco, 7.4, 4.2, 4.6, 0, 0, -1); caja(com, C.palido, 7.8, .4, 5, 0, 4.2, -1); caja(com, C.noche, 4.3, 2, .1, -1.2, .7, 1.32, false); caja(com, C.noche, 1.5, 2.8, .1, 2.4, 0, 1.32, false); caja(com, C.azul, 5, .8, .2, 0, 4.7, 1.1);
   for (let i = 0; i < 9; i++) { const t = caja(com, i % 2 ? C.blanco : C.medio, .82, .12, 1.7, -3.3 + i * .825, 3.1, 2.1); t.rotation.x = .32; }
-  caja(com, C.medio, 7.8, .16, 3.2, 0, 0, 3, false);
+  caja(com, C.medio, 7.8, .16, 3.6, 0, 0, 3.2, false);
 
   // 5 · Tres torres: la marca, vista desde arriba, crece cuando los datos llegan
   const torres = grupo(48, -34); caja(torres, C.hondo, 13, .5, 6.4, 0, 0, 0);
@@ -151,10 +151,10 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     // Un solo recorrido sin saltos: cinta, camión, vereda. Al subir y bajar, la caja se levanta antes de cruzar la baranda.
     const viaje = lim(u - 3, 0, 1), llega = suave(lim(viaje / .6, 0, 1)), baja = lim((viaje - .6) / .24, 0, 1), sigue = suave(lim((viaje - .84) / .16, 0, 1));
     camion.position.z = CZ - 20.4 * llega - 3 * sigue; const carga = [CX, 1.1, camion.position.z + 3 * sigue + .3];
-    const pasar = (de, a, q) => { const h = suave(lim((q - .24) / .52, 0, 1)); pedido.position.set(lerp(de[0], a[0], h), 0, lerp(de[2], a[2], h)); y = q < .5 ? lerp(de[1], 3.1, suave(lim(q / .36, 0, 1))) : lerp(3.1, a[1], suave(lim((q - .66) / .34, 0, 1))); };
+    const pasar = (de, a, q, techo = 3.1, hz) => { const h = suave(lim((q - .24) / .52, 0, 1)); pedido.position.set(lerp(de[0], a[0], h), 0, lerp(de[2], a[2], hz ?? h)); y = q < .5 ? lerp(de[1], techo, suave(lim(q / .36, 0, 1))) : lerp(techo, a[1], suave(lim((q - .66) / .34, 0, 1))); };
     if (i < 2) pedido.position.lerpVectors(P[i], P[i + 1], k);
     else if (u < 3) { const e = lim(k / .62, 0, 1); if (k < .62) pedido.position.lerpVectors(P[2], P[3], e); else pasar([P[3].x, .96, P[3].z], carga, (k - .62) / .38); }
-    else pasar(carga, [25.6, .16, -35.5], baja);
+    else pasar(carga, [25.6, .16, -34.6], baja, 2, suave(lim((baja - .2) / .22, 0, 1))); // primero se aparta del toldo, después cruza
     pedido.position.y = y + Math.sin(Math.min(1, salto) * Math.PI) * 1.5;
     pedido.rotation.y = salto < 1 ? suave(salto) * Math.PI * 2 : 0;
     for (const w of ruedas) w.rotation.x = camion.position.z / .5;
