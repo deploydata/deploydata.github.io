@@ -31,6 +31,12 @@ let lead = null, editando = null, trabasListas = false, atajo = false, mundo = n
 const sesion = (() => { try { return sessionStorage.dd ||= crypto.randomUUID(); } catch { return crypto.randomUUID(); } })();
 const inicio = Date.now(); let hayServidor = false;
 const conexion = fetch('api/estado').then(r => r.ok ? r.json() : null).then(j => { hayServidor = j?.ok === true; }).catch(() => {});
+// Sin servidor, cada pedido sale por correo. llega() dice si lo que se envía le llega a alguien
+const llega = () => hayServidor || !!cfg.claveCorreo;
+async function correo(asunto, datos) {
+  const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ access_key: cfg.claveCorreo, subject: asunto, from_name: 'Sitio Deploy Data', ...datos }) }), j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.success) throw Error('No se pudo enviar. Probá de nuevo en un minuto.');
+}
 const visto = new Set();
 async function evento(tipo, dato = '') { const k = tipo + dato; if (visto.has(k)) return; visto.add(k); await conexion; if (hayServidor) fetch('api/eventos', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sesion, tipo, dato }) }).catch(() => {}); }
 const origen = (() => { const q = new URLSearchParams(location.search), o = {}; for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) if (q.get(k)) o[k] = q.get(k).slice(0, 120); try { if (document.referrer && new URL(document.referrer).host !== location.host) o.referente = new URL(document.referrer).host; } catch {} return o; })();
@@ -244,21 +250,25 @@ function contacto() {
     try {
       await conexion; let j = { id: null, numero: null };
       if (hayServidor) { const r = await fetch('api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...f, nombre: n.value.trim(), empresa: em.value.trim(), contacto: c.value.trim(), web: fo.web.value, sesion, origen, demora: Date.now() - inicio }) }); j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'No se pudo enviar. Probá de nuevo en un minuto.'); }
+      else if (cfg.claveCorreo) {
+        const contacto = c.value.trim(), nom = n.value.trim(), emp = em.value.trim();
+        await correo(`Pedido de demo: ${emp || nom}`, { Nombre: nom, Contacto: contacto, Empresa: emp || '-', Rubro: nombre('rubro', f.rubro) || '-', Problemas: f.trabas.map(t => nombre('trabas', t)).join(', ') || '-', Personas: nombre('equipo', f.equipo) || '-', 'Hoy usan': nombre('sistema', f.sistema) || '-', 'Compra por WhatsApp': f.retiro ? 'Le interesa' : '-', Consulta: f.consulta || '-', Origen: Object.values(origen).join(', ') || '-', ...(esMail(contacto) && { replyto: contacto }), ...(fo.web.value && { botcheck: true }) });
+      }
       lead = { ...j, nombre: n.value.trim(), empresa: em.value.trim(), contacto: c.value.trim() }; editando = null;
-      $('#t-demo').textContent = hayServidor ? 'Tu demo está pedida' : 'Pedí una demo con tu negocio adentro'; $('#facil').hidden = true; reflejar(); paso(true);
+      $('#t-demo').textContent = llega() ? 'Tu demo está pedida' : 'Pedí una demo con tu negocio adentro'; $('#facil').hidden = true; reflejar(); paso(true);
     } catch (e) { bt.disabled = false; bt.textContent = 'Pedir mi demo'; $('#e-envio', fo).textContent = e instanceof TypeError ? 'No hay conexión. Tus datos siguen acá: probá de nuevo.' : e.message; }
   }; return fo;
 }
 const FERIADOS = ['1-1', '24-3', '2-4', '1-5', '25-5', '20-6', '9-7', '8-12', '25-12'];
 function proximos(n) { const r = [], d = new Date(); while (r.length < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 && !FERIADOS.includes(d.getDate() + '-' + (d.getMonth() + 1))) r.push(new Date(d)); } return r; }
 function gracias() {
-  const d = crear('div', { className: 'entra' }, crear('h3', { textContent: hayServidor ? `Listo, ${lead.nombre.split(' ')[0]}. Recibimos tu pedido.` : 'Así termina el pedido. En esta vista previa no se envió nada.' }), crear('p', { className: 'chico', textContent: '¿Cuándo te queda mejor? Es opcional; después confirmamos el horario con vos.' }));
+  const d = crear('div', { className: 'entra' }, crear('h3', { textContent: llega() ? `Listo, ${lead.nombre.split(' ')[0]}. Recibimos tu pedido.` : 'Así termina el pedido. En esta vista previa no se envió nada.' }), crear('p', { className: 'chico', textContent: '¿Cuándo te queda mejor? Es opcional; después confirmamos el horario con vos.' }));
   let dia = null, franja = null; const dias = proximos(5).map(x => x.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'numeric' }).replace(',', '').replace('-', '/'));
   const fila = (op, set) => { const w = crear('div', { className: 'chips', style: 'margin-bottom:14px' }); w.append(...op.map(o => crear('button', { type: 'button', className: 'chip', textContent: o[0].toUpperCase() + o.slice(1), onclick: ev => { $$('.chip', w).forEach(z => z.setAttribute('aria-pressed', z === ev.currentTarget)); set(o); } }))); $$('.chip', w).forEach(z => z.setAttribute('aria-pressed', false)); return w; };
   const emp = crear('input', { id: 'empresa', maxLength: 120, autocomplete: 'organization' }), msg = crear('p', { className: 'legal' }); msg.setAttribute('role', 'status');
   const bt = crear('button', { type: 'button', className: 'boton', textContent: 'Guardar preferencia', onclick: async () => {
     const horario = [dia, franja].filter(Boolean).join(', '); if (!horario && !emp.value.trim()) { msg.textContent = lead.empresa ? 'Elegí un día o un horario.' : 'Elegí un día o escribí el nombre de la empresa.'; return; }
-    bt.disabled = true; try { if (hayServidor) { const r = await fetch('api/leads/' + lead.id, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: lead.token, horario, empresa: emp.value.trim() }) }); if (!r.ok) throw 0; } lead.horario = horario; etiqueta(); msg.textContent = hayServidor ? 'Guardado. Gracias.' : 'Vista previa: no se guardó.'; } catch { msg.textContent = 'No se pudo guardar, pero tu pedido ya está recibido.'; } bt.disabled = false;
+    bt.disabled = true; try { if (hayServidor) { const r = await fetch('api/leads/' + lead.id, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: lead.token, horario, empresa: emp.value.trim() }) }); if (!r.ok) throw 0; } else if (cfg.claveCorreo) await correo(`Horario para la demo: ${lead.empresa || lead.nombre}`, { Nombre: lead.nombre, Contacto: lead.contacto, Empresa: lead.empresa || emp.value.trim() || '-', Horario: horario || '-' }); lead.horario = horario; etiqueta(); msg.textContent = llega() ? 'Guardado. Gracias.' : 'Vista previa: no se guardó.'; } catch { msg.textContent = 'No se pudo guardar, pero tu pedido ya está recibido.'; } bt.disabled = false;
   } });
   d.append(fila(dias, x => dia = x), fila(['por la mañana', 'por la tarde'], x => franja = x), lead.empresa ? '' : crear('label', { className: 'campo' }, crear('span', { textContent: 'Empresa (opcional)' }), emp), bt, msg);
   if (cfg.plazoRespuesta) d.append(crear('p', { className: 'legal', textContent: 'Te respondemos ' + cfg.plazoRespuesta + '.' }));
