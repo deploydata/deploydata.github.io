@@ -103,14 +103,53 @@ $$('[data-tab]').forEach(b => { b.onclick = () => lead ? verCaso(b.dataset.tab) 
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('.pasos').classList.add('va'); o.disconnect(); } }, { threshold: .4 }).observe($('.pasos'));
 }
 $('#quiero-retiro').onclick = () => cambiar('retiro', !f.retiro);
-/* La caja va de puesto en puesto, a medida que se los ve */
+/* La caja va de puesto en puesto, a medida que se los ve. Es una sola de punta a punta: anda por la cinta de frente y, en el último tramo, despega, gira y se apoya en el escritorio */
 {
-  const ruta = $('#ruta'), ps = $$('li', ruta), caja = crear('span', { className: 'viaja', ariaHidden: 'true' }), alto = matchMedia('(max-width:860px)'); ruta.append(caja);
-  let en = 0, visto = 0, reloj = 0;
-  const poner = () => { const p = ps[en], t = $('.texto', p); ruta.style.setProperty('--pie', ruta.offsetHeight - t.offsetTop + 'px'); caja.style.setProperty('--x', (alto.matches ? 0 : p.offsetLeft + (en === 2 ? 104 : 24)) + 'px'); caja.style.setProperty('--y', (alto.matches ? t.offsetTop - 2 : t.offsetTop - 26 - 29) + 'px'); caja.classList.toggle('llego', en === 2); ps.forEach((x, i) => x.classList.toggle('va', i <= en)); };
-  const seguir = () => { if (reloj || en >= visto) return; en++; poner(); reloj = setTimeout(() => { reloj = 0; seguir(); }, quieto ? 0 : 1000); };
-  poner(); new ResizeObserver(poner).observe(ruta);
-  const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { visto = Math.max(visto, ps.indexOf(e.target)); o.unobserve(e.target); reloj ||= setTimeout(() => { reloj = 0; seguir(); }, quieto ? 0 : 500); } }), { threshold: .7 }); ps.forEach(p => o.observe(p));
+  const ruta = $('#ruta'), ps = $$('li', ruta), mesa = $('.mostrador svg', ruta), alto = matchMedia('(max-width:860px)');
+  $('.bulto', ruta).remove(); // sin JavaScript queda esa, ya apoyada
+  ruta.insertAdjacentHTML('beforeend', '<svg class="viaja" aria-hidden="true"><path fill="none"/><path fill="#000b45"/><path fill="#a85f1c"/><path/><path fill="#f0a55c"/><path fill="#a85f1c"/><path fill="#a85f1c"/></svg>');
+  const [guia, sombra, lado, frente, tapa, cintaA, cintaB] = $$('.viaja path', ruta);
+  // Vértices desde el centro de la caja: arriba (izquierda, adelante, derecha, atrás) y abajo (izquierda, adelante, derecha)
+  const ISO = [[-28.1, -14], [1.4, 3.1], [28.1, -12.3], [-1.4, -29.4], [-28.1, 12.4], [1.4, 29.5], [28.1, 14.1]], CENTRO = [150.6, 72.2];
+  const lim = x => Math.min(1, Math.max(0, x)), suave = q => q * q * (3 - 2 * q), mezcla = (a, b, q) => a + (b - a) * q, entre = (a, b, q) => [mezcla(a[0], b[0], q), mezcla(a[1], b[1], q)];
+  const trazo = (...v) => 'M' + v.map(([x, y]) => x.toFixed(2) + ',' + y.toFixed(2)).join('L') + 'z';
+  let en = 0, q = 1, visto = 0, reloj = 0, marco = 0, largo = 0, despegue = 0, escala = 1, fin = [0, 0];
+  const lugar = i => { const p = ps[i], t = $('.texto', p); return alto.matches ? [18, t.offsetTop + 14] : [p.offsetLeft + 44, t.offsetTop - 37]; };
+  const medir = () => {
+    ruta.style.setProperty('--pie', ruta.offsetHeight - $('.texto', ps[0]).offsetTop + 'px');
+    const r = ruta.getBoundingClientRect(), m = mesa.getBoundingClientRect(), a = lugar(Math.max(0, en - 1)), b = lugar(en); escala = m.height / 162;
+    fin = [m.left - r.left + (CENTRO[0] - 46) * escala, m.top - r.top + (CENTRO[1] - 12) * escala];
+    let d = `M${a}L${b}`; despegue = 1;
+    if (en === 2) {
+      const sale = alto.matches ? [a[0], fin[1] - 84] : [ps[2].offsetLeft - 84, a[1]], recto = `M${a}L${sale}`; guia.setAttribute('d', recto); despegue = guia.getTotalLength();
+      d = recto + (alto.matches ? `C${sale[0]},${sale[1] + 56} ${fin[0] - 22},${fin[1] - 84} ${fin}` : `C${sale[0] + 84},${sale[1]} ${fin[0] - 66},${fin[1] - 128} ${fin}`);
+    }
+    guia.setAttribute('d', d); largo = guia.getTotalLength(); if (en === 2) despegue /= largo;
+  };
+  const dibujar = () => {
+    const s = en ? suave(q) : 1, c = largo ? guia.getPointAtLength(largo * s) : { x: lugar(0)[0], y: lugar(0)[1] }, k = en === 2 ? suave(lim((s - despegue) / (1 - despegue) / .8)) : 0;
+    const w = alto.matches ? 18 : 20, h = alto.matches ? 16.5 : 18, plano = [[-w, -h], [w, -h], [w, -h], [-w, -h], [-w, h], [w, h], [w, h]];
+    const [I, A, D, T, i, a, d] = plano.map((v, n) => { const [x, y] = entre(v, ISO[n].map(z => z * escala), k); return [c.x + x, c.y + y]; });
+    lado.setAttribute('d', trazo(A, D, d, a)); frente.setAttribute('d', trazo(I, A, a, i)); tapa.setAttribute('d', trazo(I, A, D, T));
+    frente.setAttribute('fill', `rgb(${mezcla(240, 217, k) | 0},${mezcla(165, 138, k) | 0},${mezcla(92, 63, k) | 0})`);
+    cintaA.setAttribute('d', trazo(entre(I, A, .4), entre(I, A, .6), entre(T, D, .6), entre(T, D, .4)));
+    cintaB.setAttribute('d', trazo(entre(I, A, .4), entre(I, A, .6), entre(entre(I, A, .6), entre(i, a, .6), .45), entre(entre(I, A, .4), entre(i, a, .4), .45)));
+    // La sombra espera sobre el escritorio y se afirma cuando la caja baja
+    const z = suave(lim((k - .45) / .55)), g = escala * (.7 + .38 * z), base = [[-28.1, 12.4], [1.4, 29.5], [28.1, 14.1], [-1.4, -3]].map(([x, y]) => [fin[0] + x * g, fin[1] + 13.2 * escala + (y - 13.2) * g]);
+    sombra.setAttribute('d', trazo(...base)); sombra.setAttribute('opacity', (.3 * z).toFixed(3));
+  };
+  const marcar = () => ps.forEach((x, i) => x.classList.toggle('va', i <= en));
+  const seguir = () => {
+    if (marco || en >= visto) return;
+    en++; q = 0; marcar(); medir(); let antes = 0; const dura = en === 2 ? 2300 : 1000;
+    const paso = ahora => { q = quieto ? 1 : Math.min(1, q + (antes ? Math.min(50, ahora - antes) : 0) / dura); antes = ahora; dibujar(); marco = q < 1 ? requestAnimationFrame(paso) : 0; if (!marco) reloj = setTimeout(() => { reloj = 0; seguir(); }, quieto ? 0 : 250); };
+    marco = requestAnimationFrame(paso);
+  };
+  const volver = () => { cancelAnimationFrame(marco); clearTimeout(reloj); marco = reloj = en = visto = 0; q = 1; marcar(); medir(); dibujar(); };
+  volver(); new ResizeObserver(() => { medir(); dibujar(); }).observe(ruta);
+  const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { visto = Math.max(visto, ps.indexOf(e.target)); if (!marco) reloj ||= setTimeout(() => { reloj = 0; seguir(); }, quieto ? 0 : 500); } }), { threshold: .7 }); ps.forEach(p => o.observe(p));
+  // Quien sube hasta la sección anterior la vuelve a ver desde el principio; quien siguió de largo y vuelve desde abajo la encuentra como la dejó
+  new IntersectionObserver(es => { const e = es.at(-1); if (!e.isIntersecting && e.boundingClientRect.top > 0) volver(); }).observe(ruta);
 }
 
 const paradas = $$('[data-parada]');

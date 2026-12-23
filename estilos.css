@@ -206,7 +206,7 @@ body:has(.camino){background:var(--azul)}
 .ruta .puesto{grid-row:1;align-self:end;height:232px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;position:relative}
 .ruta .texto{grid-row:3;padding-top:22px}.ruta h3{margin:0;font-size:23px;font-weight:700;line-height:1.2}.ruta .texto p{margin-top:6px;font-size:18px;line-height:1.4;max-width:24em}
 .ruta::before{content:"";position:absolute;z-index:1;border-radius:6px;background:var(--noche);border:solid var(--niebla);border-width:4px 0;box-sizing:border-box;left:0;right:0;bottom:var(--pie,0);height:var(--cinta)}
-.ruta .viaja{position:absolute;z-index:2;left:0;top:0;width:40px;height:36px;border-radius:5px;background:linear-gradient(90deg,transparent 40%,var(--carton-hondo) 40% 60%,transparent 60%) top/100% 45% no-repeat,var(--carton);transform:translate(var(--x,0),var(--y,0))}
+.ruta .viaja{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .tel{width:min(100%,290px);background:var(--niebla);color:var(--tinta);border:solid var(--noche);border-width:9px 9px 0;border-radius:26px 26px 0 0;padding:16px 14px 26px}
 .tel small{display:block;font-size:15px;font-weight:650;color:var(--gris);margin-bottom:10px}.tel p{background:#fff;border-radius:4px 14px 14px 14px;padding:11px 14px;font-size:18px;line-height:1.36}
 .cuenta{margin:0;width:min(100%,320px);background:#fff;color:var(--tinta);border-radius:12px 12px 0 0;padding:8px 18px 14px;font-size:17px}
@@ -214,16 +214,13 @@ body:has(.camino){background:var(--azul)}
 .cuenta .total{border:0;align-items:baseline;font-weight:700}.cuenta .total dd{font-size:24px;letter-spacing:-.01em}
 .mostrador svg{height:196px;width:auto;margin-left:-4px;margin-bottom:-6px}
 .mostrador .hora{position:absolute;left:212px;bottom:96px;font-size:17px;line-height:1.25}.mostrador .hora b{display:block;font-size:34px;font-weight:720;font-stretch:112%;line-height:1}
-@media(prefers-reduced-motion:no-preference){.ruta .viaja{transition:transform .9s cubic-bezier(.45,0,.2,1)}.ruta .puesto{opacity:.35;transition:opacity .5s}.ruta li.va .puesto{opacity:1}
-  .ruta .viaja.llego{transition:transform .9s cubic-bezier(.45,0,.2,1),opacity .2s .85s}.bulto{opacity:0;transform:translateY(-16px)}.va .bulto{opacity:1;transform:none;transition:opacity .25s .9s,transform .5s .9s var(--sale)}}
-.ruta .viaja.llego{opacity:0} /* ya está sobre el mostrador */
+@media(prefers-reduced-motion:no-preference){.ruta .puesto{opacity:.35;transition:opacity .5s}.ruta li.va .puesto{opacity:1}}
 @media(max-width:1000px){.mostrador .hora{left:auto;right:0;bottom:auto;top:0}.ruta{gap:0 24px}.cuenta{font-size:16px;padding-inline:14px}.cuenta div{gap:8px}}
 @media(max-width:860px){
   .retiro>.ancho{grid-template-columns:minmax(0,1fr)}.retiro h2{grid-row:auto}.retiro .que{margin-top:18px}.retiro .boton{grid-area:auto;margin-top:34px}
   .ruta{--cinta:22px;margin-top:36px;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:38px;padding-left:52px}
   .ruta li{grid-row:auto;grid-template-rows:auto auto;gap:16px}.ruta .texto{grid-row:1;padding:0}.ruta .puesto{grid-row:2;height:auto;align-self:start;width:100%}
   .ruta::before{left:7px;right:auto;top:4px;bottom:0;width:var(--cinta);height:auto;border-width:0 4px}
-  .ruta .viaja{width:36px;height:33px}
   .tel{border-radius:26px;border-width:9px;padding-bottom:18px}.cuenta{border-radius:12px}
   .mostrador svg{height:172px;margin:0 0 0 -4px}.mostrador .hora{left:min(168px,52%);right:auto;top:18px}
 }
