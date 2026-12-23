@@ -103,7 +103,15 @@ $$('[data-tab]').forEach(b => { b.onclick = () => lead ? verCaso(b.dataset.tab) 
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('.pasos').classList.add('va'); o.disconnect(); } }, { threshold: .4 }).observe($('.pasos'));
 }
 $('#quiero-retiro').onclick = () => cambiar('retiro', !f.retiro);
-new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#charla').classList.add('va'); o.disconnect(); } }, { threshold: .4 }).observe($('#charla'));
+/* La caja va de puesto en puesto, a medida que se los ve */
+{
+  const ruta = $('#ruta'), ps = $$('li', ruta), caja = crear('span', { className: 'viaja', ariaHidden: 'true' }), alto = matchMedia('(max-width:860px)'); ruta.append(caja);
+  let en = 0, visto = 0, reloj = 0;
+  const poner = () => { const p = ps[en], t = $('.texto', p); ruta.style.setProperty('--pie', ruta.offsetHeight - t.offsetTop + 'px'); caja.style.setProperty('--x', (alto.matches ? 0 : p.offsetLeft + (en === 2 ? 104 : 24)) + 'px'); caja.style.setProperty('--y', (alto.matches ? t.offsetTop - 2 : t.offsetTop - 26 - 29) + 'px'); caja.classList.toggle('llego', en === 2); ps.forEach((x, i) => x.classList.toggle('va', i <= en)); };
+  const seguir = () => { if (reloj || en >= visto) return; en++; poner(); reloj = setTimeout(() => { reloj = 0; seguir(); }, quieto ? 0 : 1000); };
+  poner(); new ResizeObserver(poner).observe(ruta);
+  const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { visto = Math.max(visto, ps.indexOf(e.target)); o.unobserve(e.target); reloj ||= setTimeout(() => { reloj = 0; seguir(); }, quieto ? 0 : 500); } }), { threshold: .7 }); ps.forEach(p => o.observe(p));
+}
 
 const paradas = $$('[data-parada]');
 let centros = [], topes = [];
@@ -119,18 +127,23 @@ function moverMovil() {
   const H = innerHeight, lim = x => Math.min(1, Math.max(0, x)), tops = topes.slice(1).map(t => t - scrollY);
   const suma = tops.reduce((a, t) => a + lim(1 - t / H), 0), n = Math.min(tops.length - 1, Math.floor(suma)), f = suma - n;
   const lienzo = $('.lienzo').getBoundingClientRect(), centro = i => Math.max(0, tops[i]) + (H * .46 + 72 * lim(1 - tops[i] / H)) / 2 - lienzo.top;
-  const q = n ? lim((f - .1) / .45) : 1, s = q * q * (3 - 2 * q), y = (n ? centro(n - 1) * (1 - s) : 0) + centro(n) * s;
+  const q = n ? lim(f / .65) : 1, s = q * q * (3 - 2 * q), y = (n ? centro(n - 1) * (1 - s) : 0) + centro(n) * s;
   mundo?.ir(suma - 1, y / lienzo.height);
 }
 addEventListener('scroll', alMover, { passive: true }); new ResizeObserver(() => { medir(); alMover(); }).observe(document.body); medir(); alMover();
 new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { evento('parada', e.target.dataset.traba || 'portada'); o.unobserve(e.target); } }), { threshold: .4 }).observe(paradas[0]);
 { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { evento('seccion', e.target.dataset.traba || e.target.id); o.unobserve(e.target); } }), { threshold: .3 }); [...paradas.slice(1), $('#rubros'), $('#pantallas'), $('#modulos'), $('#retiro'), $('#demo')].forEach(x => o.observe(x)); }
 
-import('./mundo.js').then(m => {
-  mundo = m.crearMundo($('#escena3d'), { quieto }); if (location.port === '4804') window.__mundo = mundo;
+let intentos = 0;
+const armarMundo = () => import('./mundo.js').then(m => {
+  const lienzo = $('#escena3d');
+  mundo = m.crearMundo(lienzo, { quieto, alPerder: () => { // se perdió la memoria gráfica: imagen fija y, hasta dos veces, un lienzo nuevo
+    mundo = null; $('.lienzo').classList.remove('viva'); const otro = lienzo.cloneNode(); otro.removeAttribute('style'); lienzo.replaceWith(otro); if (intentos++ < 2) armarMundo();
+  } }); if (location.port === '4804') window.__mundo = mundo;
   f.trabas.forEach(t => mundo.marcar(OP.trabas.findIndex(o => o[0] === t), true)); alMover();
   requestAnimationFrame(() => $('.lienzo').classList.add('viva'));
 }).catch(e => console.warn('Sin 3D, queda la imagen fija.', e));
+armarMundo();
 
 /* ── Barra: cuánto falta ───────────────────────────────────────── */
 let enDemo = false; const tapa = new Set();
@@ -197,7 +210,7 @@ function barra() {
   const alValor = () => { const v = tiempo.value / 100, n = Math.min(N - 1, Math.floor(v)); irA(n, v - n); };
   tiempo.oninput = alValor; tiempo.onpointerdown = () => { arrastra = true; correr(); }; tiempo.onchange = () => { arrastra = false; deUsuario(); correr(); }; addEventListener('pointerup', () => { if (arrastra) { arrastra = false; pintar(); correr(); } });
   tiempo.onkeydown = ev => { const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[ev.key]; if (d) { ev.preventDefault(); tiempo.value = +tiempo.value + d; alValor(); } };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; correr(); }, { threshold: .35 }).observe($('#escenario'));
+  new IntersectionObserver(es => { visible = es.at(-1).isIntersecting; correr(); }, { threshold: .35 }).observe($('#escenario'));
   irA(0, quieto ? 1 : 0);
 }
 

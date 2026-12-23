@@ -20,18 +20,20 @@ const CAM = [
   { x: 34.6, z: -30.6, alto: 53, ancho: 43, giro: 45, sube: 56 },
 ];
 
-// Celular y tableta: la escena se ve en el hueco sobre cada texto, casi cuadrado. ancho = cuánto entra a lo ancho cuando la cámara llega
+// Celular y tableta: la escena se ve en el hueco sobre cada texto, casi cuadrado. ancho = cuánto entra a lo ancho.
+// Es una sola toma de seguimiento: distancia fija, giro siempre hacia el mismo lado, y un único alejamiento al final.
 const CAM_MOVIL = [
-  { x: 7, z: -4, ancho: 38, giro: 30, sube: 60 },
-  { x: 1.4, z: -3.6, ancho: 14, giro: 40, sube: 42 },
-  { x: 13.8, z: -1.8, ancho: 15.5, giro: 48, sube: 46 },
-  { x: 15.5, z: -15.5, ancho: 16, giro: 40, sube: 50 },
-  { x: 29, z: -15.5, ancho: 13, giro: 52, sube: 48 },
-  { x: 26, z: -36, ancho: 15, giro: 36, sube: 46 },
+  { x: -1.5, z: -3.6, ancho: 17, giro: 46, sube: 47 },
+  { x: 1.4, z: -3.6, ancho: 17, giro: 45, sube: 47 },
+  { x: 13.8, z: -1.8, ancho: 17, giro: 44, sube: 47 },
+  { x: 15.5, z: -15.5, ancho: 17, giro: 43, sube: 47 },
+  { x: 29, z: -15.5, ancho: 17, giro: 42, sube: 47 },
+  { x: 26, z: -36, ancho: 17, giro: 41, sube: 47 },
   { x: 24.2, z: -21.9, ancho: 70, giro: 33, sube: 62 }, // el negocio entero: de la primera caja a las torres
 ];
+const PORTADA_TABLETA = { x: 7, z: -4, ancho: 38, giro: 46, sube: 60 }; // en tableta la escena ya se ve en la portada
 
-export function crearMundo(lienzo, { quieto = false } = {}) {
+export function crearMundo(lienzo, { quieto = false, alPerder } = {}) {
   const r = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' });
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
   const s = new T.Scene(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 220);
@@ -153,7 +155,7 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     for (const [im, i, m] of u.fijas) { im.setMatrixAt(i, mt.multiplyMatrices(mk, m)); im.instanceMatrix.needsUpdate = true; }
   }
 
-  let v = -1, meta = -1, salto = 0, vivo = true, raf = 0, antes = 0, W = 1, H = 1, movil = false, nitidez = 2, lentos = 0, centro = .27, centroMeta = .27, px = 0, py = 0, dx = 0, dy = 0;
+  let v = -1, meta = -1, salto = 0, vivo = true, raf = 0, antes = 0, W = 1, H = 1, movil = false, nitidez = 1.75, salteo = false, roto = false, lentos = 0, centro = .27, centroMeta = .27, px = 0, py = 0, dx = 0, dy = 0;
   const lerp = (a, b, k) => a + (b - a) * k, suave = k => k * k * (3 - 2 * k), lim = (x, a, b) => Math.min(b, Math.max(a, x));
   const der = new T.Vector3(), arr = new T.Vector3(), atr = new T.Vector3(), foco = new T.Vector3();
 
@@ -161,10 +163,10 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     const b = lienzo.parentElement.getBoundingClientRect(); W = b.width || 1; H = b.height || 1; movil = innerWidth <= 1000;
     r.setPixelRatio(Math.min(devicePixelRatio, movil ? nitidez : 1.75)); r.setSize(W, H, false);
   }
-  // dt = Infinity deja todo en su lugar final, sin transición
-  function posar(t, dt = Infinity) {
-    const u = lim(v, 0, 5), i = Math.min(4, Math.floor(u)), k = suave(lim((u - i) * 1.25 - .12, 0, 1));
-    pedido.rotation.y = 0; let y = .96;
+  // Pone la caja y el camión en el punto u del recorrido y devuelve la altura de la caja
+  function mover(u) {
+    const i = Math.min(4, Math.floor(u)), k = suave(lim((u - i) * 1.25 - .12, 0, 1));
+    let y = .96;
     // Un solo recorrido sin saltos: cinta, camión, vereda. Al subir y bajar, la caja se levanta antes de cruzar la baranda.
     const viaje = lim(u - 3, 0, 1), llega = suave(lim(viaje / .6, 0, 1)), baja = lim((viaje - .6) / .24, 0, 1), sigue = suave(lim((viaje - .84) / .16, 0, 1));
     camion.position.z = CZ - 20.4 * llega - 3 * sigue; const carga = [CX, 1.1, camion.position.z + 3 * sigue + .3];
@@ -172,6 +174,16 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     if (i < 2) pedido.position.lerpVectors(P[i], P[i + 1], k);
     else if (u < 3) { const e = lim(k / .62, 0, 1); if (k < .62) pedido.position.lerpVectors(P[2], P[3], e); else pasar([P[3].x, .96, P[3].z], carga, (k - .62) / .38); }
     else pasar(carga, [25.6, .16, -34.6], baja, 2, suave(lim((baja - .2) / .22, 0, 1))); // primero se aparta del toldo, después cruza
+    return y;
+  }
+  // El camino que sigue la cámara en celular: el de la caja, con las esquinas y los frenos suavizados
+  const FINO = 80, crudo = Array.from({ length: 5 * FINO + 1 }, (_, j) => { mover(j / FINO); return [pedido.position.x, pedido.position.z]; });
+  const camino = crudo.map((_, j) => { let x = 0, z = 0, w = 0; for (let d = -54; d <= 54; d++) { const g = Math.exp(-d * d / 648), q = crudo[lim(j + d, 0, 5 * FINO)]; x += q[0] * g; z += q[1] * g; w += g; } return [x / w, z / w]; });
+  const enCamino = (u, e) => { const j = lim(u, 0, 5) * FINO, a = Math.min(5 * FINO - 1, Math.floor(j)); return lerp(camino[a][e], camino[a + 1][e], j - a); };
+
+  // dt = Infinity deja todo en su lugar final, sin transición
+  function posar(t, dt = Infinity) {
+    const y = mover(lim(v, 0, 5));
     pedido.position.y = y + Math.sin(Math.min(1, salto) * Math.PI) * 1.5;
     pedido.rotation.y = salto < 1 ? suave(salto) * Math.PI * 2 : 0;
     for (const w of ruedas) w.rotation.x = camion.position.z / .5;
@@ -185,12 +197,12 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     torre.forEach(([m, h], j) => { const e = Math.max(.4, h * suave(lim(sube * 1.5 - j * .22, 0, 1))); m.scale.y = e; m.position.y = .5 + e / 2; });
 
     // Cámara: gira y cambia de altura entre paradas
-    const c = lim(v + 1, 0, 6), n = Math.min(5, Math.floor(c)), f = suave(c - n), K = movil ? CAM_MOVIL : CAM, A = K[n], B = K[n + 1], en = q => lerp(A[q], B[q], f), portada = 1 - lim(c, 0, 1);
-    // Mientras el camión anda, la cámara va con él
-    const sigo = v > 3 && v < 4 ? suave(Math.min(1, Math.sin((v - 3) * Math.PI) * 1.6)) : 0, tx = lerp(en('x'), 28, sigo), tz = lerp(en('z'), camion.position.z - .6, sigo), asp = W / H; let alto, corre = 0;
-    // En celular se aleja al salir de una parada y se acerca mientras el hueco sube, al ritmo del dedo
-    // En el último tramo solo se aleja, siempre en el mismo sentido, hasta mostrar el negocio entero
-    if (movil) alto = (n === 5 ? A.ancho * (B.ancho / A.ancho) ** f : lerp(A.ancho, B.ancho, n ? f : 1 - (1 - (c - n)) ** 1.6) * (1 + (n ? .55 * Math.sin(Math.PI * (c - n) ** .8) : 0))) * Math.max(1 / asp, (n === 5 ? lerp(.8, .55, f) : .8) / Math.max(.2, .46 - 72 / H)); // el negocio entero es más ancho que alto
+    const c = lim(v + 1, 0, 6), n = Math.min(5, Math.floor(c)), f = suave(c - n), K = movil ? CAM_MOVIL : CAM, asp = W / H, A = movil && !n && asp > .6 ? PORTADA_TABLETA : K[n], B = K[n + 1], en = q => lerp(A[q], B[q], f), portada = 1 - lim(c, 0, 1);
+    // Celular: la cámara va con la caja; de una parada a otra solo cambia, de a poco, el encuadre. Escritorio: va con el camión mientras anda
+    const guia = (e, q) => enCamino(v, e) + lerp(A[q] - enCamino(n - 1, e), B[q] - enCamino(n, e), f);
+    const sigo = v > 3 && v < 4 ? suave(Math.min(1, Math.sin((v - 3) * Math.PI) * 1.6)) : 0, tx = movil ? guia(0, 'x') : lerp(en('x'), 28, sigo), tz = movil ? guia(1, 'z') : lerp(en('z'), camion.position.z - .6, sigo); let alto, corre = 0;
+    // En celular la distancia no cambia hasta el último tramo: ahí se aleja una sola vez, hasta mostrar el negocio entero
+    if (movil) alto = A.ancho * (B.ancho / A.ancho) ** f * Math.max(1 / asp, (n === 5 ? lerp(.8, .55, f) : .8) / Math.max(.2, .46 - 72 / H)); // el negocio entero es más ancho que alto
     else alto = Math.max(en('ancho') + Math.sin(f * Math.PI) * 2.5, 13 * (W / 2) / (H - 84)) * H / (W / 2);
     cam.top = alto / 2; cam.bottom = -alto / 2; cam.right = alto * asp / 2; cam.left = -cam.right;
     if (movil) { centro = dt === Infinity ? centroMeta : lerp(centro, centroMeta, 1 - Math.exp(-dt * 14)); cam.setViewOffset(W, H, 0, H * (.5 - centro), W, H); }
@@ -213,21 +225,35 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     for (const b2 of banderas) { const q = b2.userData, va = q.hay && (movil || entra(b2.position, { x: .4, y: 1.7, z: 0 }, { x: 1, y: 1.7, z: .1 }, q.k > .5)) ? 1 : 0; q.k = lerp(q.k ?? 0, va, quieto ? 1 : Math.min(paso, .3)); b2.visible = q.k > .01; b2.scale.setScalar(Math.max(.0001, q.k)); }
   }
   function cuadro(ms) {
-    raf = 0; const t = ms / 1000, dt = Math.min(.25, t - antes || .016); antes = t;
+    raf = 0; if (roto) return;
+    // Quieta en una parada solo se mueven detalles: en celular alcanza con la mitad de los cuadros, y el teléfono no se calienta
+    const calma = movil && Math.abs(v - meta) < .002 && Math.abs(centro - centroMeta) < .002 && !(salto > 0 && salto < 1);
+    if (calma && !quieto && (salteo = !salteo)) { if (vivo) pedir(); return; }
+    const t = ms / 1000, dt = Math.min(.25, Math.max(0, t - antes) || .016); antes = t;
     v = quieto ? meta : lerp(v, meta, 1 - Math.exp(-dt * 7)); if (salto < 1 && salto > 0) salto = Math.min(1, salto + dt * 1.5);
     posar(t, quieto ? Infinity : dt); r.render(s, cam);
     // Si el celular no llega a dibujar a tiempo, se baja la nitidez: importa más que se mueva parejo
-    if (movil && nitidez > 1.25 && dt < .2) { lentos = dt > .038 ? lentos + 1 : Math.max(0, lentos - .5); if (lentos > 24) { nitidez = 1.25; lentos = 0; medir(); posar(t); r.render(s, cam); } }
+    if (movil && nitidez > 1.25 && !calma && dt < .24) { lentos = dt > .038 ? lentos + 1 : Math.max(0, lentos - .5); if (lentos > 24) { nitidez = 1.25; lentos = 0; medir(); posar(t); r.render(s, cam); } }
     if (vivo && !quieto) pedir();
   }
-  const pedir = () => { raf ||= requestAnimationFrame(cuadro); };
+  // El celular a veces descarta un cuadro ya pedido (al cambiar de aplicación, por ejemplo). Si no llegó en medio segundo, se pide otro
+  let pedido3 = 0; const pedir = () => { const ya = performance.now(); if (raf && ya - pedido3 > 500) { cancelAnimationFrame(raf); raf = 0; } if (!raf && !roto) { pedido3 = ya; raf = requestAnimationFrame(cuadro); } };
+  const despertar = () => { if (document.hidden) return; cancelAnimationFrame(raf); raf = 0; pedir(); };
+  // El celular también puede quitarle la memoria gráfica a la página. Si la devuelve, se sigue; si no, quien usa la maqueta arma otra
+  let espera = 0; const perdio = e => { e.preventDefault(); roto = true; clearTimeout(espera); espera = setTimeout(() => { if (roto) { parar(); alPerder?.(); } }, 1200); };
+  const volvio = () => { clearTimeout(espera); roto = false; medir(); posar(antes); r.render(s, cam); despertar(); };
+  lienzo.addEventListener('webglcontextlost', perdio); lienzo.addEventListener('webglcontextrestored', volvio);
+  addEventListener('pageshow', despertar); document.addEventListener('visibilitychange', despertar);
   medir(); v = meta; posar(0); r.render(s, cam); pedir();
-  new ResizeObserver(() => { medir(); posar(antes); r.render(s, cam); }).observe(lienzo.parentElement);
-  new IntersectionObserver(([e]) => { vivo = e.isIntersecting; if (vivo) pedir(); }).observe(lienzo.parentElement);
+  // Cambiar el tamaño borra el dibujo: solo si de verdad cambió
+  const talla = new ResizeObserver(() => { const b = lienzo.parentElement.getBoundingClientRect(); if (roto || (Math.abs(b.width - W) < 1 && Math.abs(b.height - H) < 1 && movil === innerWidth <= 1000)) return; medir(); posar(antes); r.render(s, cam); }); talla.observe(lienzo.parentElement);
+  // Con un desplazamiento rápido llegan varios avisos juntos: vale el último
+  const vista = new IntersectionObserver(es => { vivo = es.at(-1).isIntersecting; if (vivo) pedir(); }); vista.observe(lienzo.parentElement);
+  const parar = () => { roto = true; vivo = false; cancelAnimationFrame(raf); raf = 0; talla.disconnect(); vista.disconnect(); removeEventListener('pageshow', despertar); document.removeEventListener('visibilitychange', despertar); lienzo.removeEventListener('webglcontextlost', perdio); lienzo.removeEventListener('webglcontextrestored', volvio); r.dispose(); };
   if (!quieto && matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; }, { passive: true });
   return {
     // y: a qué altura del lienzo va el centro de la escena, de 0 a 1 (solo celular)
-    ir(x, y) { meta = x; if (y !== undefined) centroMeta = y; pedir(); },
+    ir(x, y) { if (Number.isFinite(x)) meta = x; if (Number.isFinite(y)) centroMeta = y; pedir(); },
     saltar() { if (!quieto) { salto = .001; pedir(); } },
     marcar(i, si) { if (banderas[i]) { banderas[i].userData.hay = si ? 1 : 0; pedir(); } },
     get dibujos() { return r.info.render.calls; },
@@ -239,6 +265,8 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
       for (const u of unidades) for (let i = 0; i < 8; i++) { const q = ['x', 'y', 'z'].map((e, j) => u.g.position[e] + u.medio[e] + u.semi[e] * (i >> j & 1 ? 1 : -1)), X = q[0] * D[0] + q[2] * D[2], Y = q[0] * A[0] + (q[1] - 2) * A[1] + q[2] * A[2]; b[0] = Math.min(b[0], X); b[1] = Math.max(b[1], X); b[2] = Math.min(b[2], Y); b[3] = Math.max(b[3], Y); }
       const X = (b[0] + b[1]) / 2, Z = -(b[2] + b[3]) / 2 / Math.sin(a); return { ancho: b[1] - b[0], alto: b[3] - b[2], x: X * Math.cos(g) + Z * Math.sin(g), z: -X * Math.sin(g) + Z * Math.cos(g) };
     },
+    // Para medir la cámara: a dónde mira, cuánto abarca y dónde queda la caja en pantalla
+    camara(x, w, h) { v = meta = x; W = w; H = h; movil = w <= 1000; posar(1); const q = pedido.position.clone().setY(1).project(cam), o = { x: foco.x, z: foco.z, ancho: cam.right * 2, giro: Math.atan2(cam.position.x - foco.x, cam.position.z - foco.z) * 180 / Math.PI, cajaX: (q.x + 1) / 2 * w, cajaY: (1 - q.y) / 2 * h }; medir(); return o; },
     // Imagen fija de una parada. angosto = encuadre de celular
     foto(x, w = 1600, h = 900, angosto = w <= 1000) { v = meta = x; W = w; H = h; movil = angosto; r.setPixelRatio(1); r.setSize(w, h, false); posar(1); r.render(s, cam); const u = lienzo.toDataURL('image/png'); medir(); return u; },
   };
