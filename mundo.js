@@ -12,7 +12,7 @@ const P = [[0, 0], [15, 0], [15, -15], [27.5, -15], [30, -35], [46, -35]].map(([
 // x, z: a dónde mira · alto: unidades visibles en celular · ancho: unidades que entran en media pantalla · giro y altura de la cámara
 const CAM = [
   { x: 9.5, z: -8, alto: 33, ancho: 31, giro: 45, sube: 44 },
-  { x: 2, z: -2.2, alto: 13, ancho: 14, giro: 36, sube: 40 },
+  { x: 2, z: -2.2, alto: 23.5, ancho: 14, giro: 36, sube: 40 },
   { x: 15, z: -2.5, alto: 13.5, ancho: 16, giro: 52, sube: 46 },
   { x: 14.5, z: -15.5, alto: 15, ancho: 19, giro: 42, sube: 48 },
   { x: 29, z: -16.5, alto: 15, ancho: 19, giro: 54, sube: 50 },
@@ -174,7 +174,7 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     if (movil) alto *= Math.max(1, lerp(.97, .81, 1 - portada) / asp);
     else alto = Math.max(en('ancho') + Math.sin(f * Math.PI) * 2.5, 13 * (W / 2) / (H - 84)) * H / (W / 2);
     cam.top = alto / 2; cam.bottom = -alto / 2; cam.right = alto * asp / 2; cam.left = -cam.right;
-    if (movil) cam.setViewOffset(W, H, 0, H * (asp > .6 ? .13 : lerp(.3, .24, 1 - portada)), W, H);
+    if (movil) cam.setViewOffset(W, H, 0, H * (asp > .6 ? .13 : .24 - .03 * Math.max(0, 1 - Math.abs(v))), W, H);
     else { corre = -W / 4; cam.setViewOffset(W, H, corre, -34, W, H); }
     dx = lerp(dx, px, .06); dy = lerp(dy, py, .06);
     const g = (en('giro') + dx * 6) * Math.PI / 180; foco.set(tx, 2, tz);

@@ -29,7 +29,7 @@ let lead = null, editando = null, trabasListas = f.trabas.length > 0, atajo = fa
 /* ── Conexión ──────────────────────────────────────────────────── */
 const sesion = (() => { try { return sessionStorage.dd ||= crypto.randomUUID(); } catch { return crypto.randomUUID(); } })();
 const inicio = Date.now(); let hayServidor = false;
-const conexion = fetch('api/estado').then(r => r.ok ? r.json() : null).then(j => { hayServidor = j?.ok === true; }).catch(() => {}).then(() => { if (!hayServidor) $('#aviso').hidden = false; });
+const conexion = fetch('api/estado').then(r => r.ok ? r.json() : null).then(j => { hayServidor = j?.ok === true; }).catch(() => {}).then(() => { if (!hayServidor) $$('#aviso,#aviso-demo').forEach(a => { a.hidden = false; }); });
 const visto = new Set();
 async function evento(tipo, dato = '') { const k = tipo + dato; if (visto.has(k)) return; visto.add(k); await conexion; if (hayServidor) fetch('api/eventos', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sesion, tipo, dato }) }).catch(() => {}); }
 const origen = (() => { const q = new URLSearchParams(location.search), o = {}; for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) if (q.get(k)) o[k] = q.get(k).slice(0, 120); try { if (document.referrer && new URL(document.referrer).host !== location.host) o.referente = new URL(document.referrer).host; } catch {} return o; })();
@@ -89,11 +89,11 @@ new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#charla').clas
 
 const paradas = $$('[data-parada]');
 let centros = [];
-const medir = () => { centros = paradas.map(p => { const b = p.getBoundingClientRect(); return b.top + scrollY + b.height / 2; }); };
+const medir = () => { $('.mundo').style.setProperty('--portada', paradas[0].offsetHeight + 'px'); centros = paradas.map(p => { const b = p.getBoundingClientRect(); return b.top + scrollY + b.height / 2; }); };
 function alMover() {
   const y = scrollY + innerHeight / 2; let i = 0; while (i < centros.length - 1 && y > centros[i + 1]) i++;
   const sig = centros[i + 1], k = sig ? Math.min(1, Math.max(0, (y - centros[i]) / (sig - centros[i]))) : 0;
-  mundo?.ir(i - 1 + k);
+  mundo?.ir(Math.max(i - 1 + k, innerWidth <= 1000 ? 0 : -1)); // en celular la portada no tiene maqueta: se arranca en la primera escena
 }
 addEventListener('scroll', alMover, { passive: true }); new ResizeObserver(() => { medir(); alMover(); }).observe(document.body); medir(); alMover();
 new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { evento('parada', e.target.dataset.traba || 'portada'); o.unobserve(e.target); } }), { threshold: .4 }).observe(paradas[0]);
