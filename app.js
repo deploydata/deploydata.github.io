@@ -20,11 +20,12 @@ const AREAS = { corralon: ['Ventas', 'Producción e inventarios', 'Finanzas'], m
 const PRIMERO = { corralon: 'entregas', mayorista: 'pedidos', ferreteria: 'precios', logistica: 'flota', alimentos: 'stock', electricidad: 'stock', repuestos: 'precios', pintureria: 'precios', agro: 'entregas', maderera: 'pedidos', metalurgica: 'stock', elaboradora: 'stock', otra: 'pedidos' };
 const VISIBLES = 6; // rubros a la vista antes de «Ver más rubros»
 
-const guardado = (() => { try { return JSON.parse(localStorage.getItem('dd-ficha')) || {}; } catch { return {}; } })();
+// Cada visita arranca sin nada elegido. Se borra lo que guardaban las versiones anteriores.
+try { localStorage.removeItem('dd-ficha'); } catch {}
 const vale = (g, v) => OP[g].some(o => o[0] === v) ? v : null;
-const f = { rubro: vale('rubro', guardado.rubro), trabas: (Array.isArray(guardado.trabas) ? guardado.trabas : []).filter(t => vale('trabas', t)), equipo: vale('equipo', guardado.equipo), sistema: vale('sistema', guardado.sistema), retiro: guardado.retiro === true, consulta: typeof guardado.consulta === 'string' ? guardado.consulta.slice(0, 120) : '' };
+const f = { rubro: null, trabas: [], equipo: null, sistema: null, retiro: false, consulta: '' };
 const propio = document.documentElement.dataset.rubro; if (propio) f.rubro = vale('rubro', propio) || f.rubro;
-let lead = null, editando = null, trabasListas = f.trabas.length > 0, atajo = false, mundo = null;
+let lead = null, editando = null, trabasListas = false, atajo = false, mundo = null;
 
 /* ── Conexión ──────────────────────────────────────────────────── */
 const sesion = (() => { try { return sessionStorage.dd ||= crypto.randomUUID(); } catch { return crypto.randomUUID(); } })();
@@ -38,7 +39,6 @@ const origen = (() => { const q = new URLSearchParams(location.search), o = {}; 
 function cambiar(g, v, { pintar = true } = {}) {
   if (lead) return;
   if (g === 'trabas') f.trabas = f.trabas.includes(v) ? f.trabas.filter(x => x !== v) : [...f.trabas, v]; else f[g] = v;
-  try { localStorage.setItem('dd-ficha', JSON.stringify(f)); } catch {}
   evento('respuesta', g);
   if (g === 'rubro') mundo?.saltar();
   if (g === 'trabas') mundo?.marcar(OP.trabas.findIndex(o => o[0] === v), f.trabas.includes(v));
@@ -54,9 +54,9 @@ function reflejar() {
   $('#quiero-retiro').setAttribute('aria-pressed', f.retiro); $('#quiero-retiro').textContent = f.retiro ? 'Anotado en tu pedido' : 'Me interesa para mi negocio';
   etiqueta(); barra();
 }
-function verCaso(v) {
+function verCaso(v) { const elegido = v; // sin elección se ve un ejemplo, pero ningún botón queda marcado
   if (!v || !$('#caso-' + v)) v = $$('.casos').find(c => !c.hidden)?.dataset.casos;
-  $$('.casos').forEach(c => { c.hidden = c.dataset.casos !== v; }); $$('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === v)); $('#lugar').textContent = $('#caso-' + v).dataset.lugar;
+  $$('.casos').forEach(c => { c.hidden = c.dataset.casos !== v; }); $$('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === elegido)); $('#lugar').textContent = $('#caso-' + v).dataset.lugar;
 }
 
 /* ── Portada y recorrido ───────────────────────────────────────── */
@@ -234,7 +234,7 @@ function contacto() {
     try {
       await conexion; let j = { id: null, numero: null };
       if (hayServidor) { const r = await fetch('api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...f, nombre: n.value.trim(), empresa: em.value.trim(), contacto: c.value.trim(), web: fo.web.value, sesion, origen, demora: Date.now() - inicio }) }); j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'No se pudo enviar. Probá de nuevo en un minuto.'); }
-      lead = { ...j, nombre: n.value.trim(), empresa: em.value.trim(), contacto: c.value.trim() }; editando = null; try { localStorage.removeItem('dd-ficha'); } catch {}
+      lead = { ...j, nombre: n.value.trim(), empresa: em.value.trim(), contacto: c.value.trim() }; editando = null;
       $('#t-demo').textContent = hayServidor ? 'Tu demo está pedida' : 'Pedí una demo con tu negocio adentro'; $('#facil').hidden = true; reflejar(); paso(true);
     } catch (e) { bt.disabled = false; bt.textContent = 'Pedir mi demo'; $('#e-envio', fo).textContent = e instanceof TypeError ? 'No hay conexión. Tus datos siguen acá: probá de nuevo.' : e.message; }
   }; return fo;
