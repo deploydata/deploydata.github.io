@@ -207,7 +207,8 @@ body:has(.camino){background:var(--azul)}
 .vale{display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center;background:var(--carton);color:var(--noche);border-radius:14px;padding:18px 20px;margin-top:10px}
 .vale .cajita{grid-row:span 2;background:linear-gradient(90deg,transparent 40%,var(--carton) 40% 60%,transparent 60%) top/100% 45% no-repeat,var(--noche);width:36px;height:34px;border-radius:5px}.vale b{font-size:20px;font-weight:720;line-height:1.2}
 @media(prefers-reduced-motion:no-preference){.charla>*{opacity:0;transform:translateY(14px)}.charla.va>*{opacity:1;transform:none;transition:opacity .45s,transform .6s var(--sale)}.charla.va>:nth-child(2){transition-delay:.7s}.charla.va>:nth-child(3){transition-delay:1.4s}.charla.va>:nth-child(4){transition-delay:2.1s}}
-@media(max-width:860px){.retiro>.ancho{grid-template-columns:minmax(0,1fr)}}
+/* En una columna la charla va antes de la explicación: primero se ve, después se cuenta y se elige */
+@media(max-width:860px){.retiro>.ancho{grid-template-columns:minmax(0,1fr);gap:0}.retiro>.ancho>div:first-child{display:contents}.charla{order:1;margin-top:30px}.retiro .pronto+p{order:2;margin-top:32px}.retiro .boton{order:3;justify-self:start}}
 
 .paraquien{padding-block:clamp(64px,9vw,120px)}
 .dos{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px 72px}
