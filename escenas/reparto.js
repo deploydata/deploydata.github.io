@@ -1,4 +1,4 @@
-import { tramo, parejo, lim, estilo } from './base.js';
+import { tramo, parejo, lim, estilo } from './base.js?v=4ab938fb06';
 export const duracion = 13;
 const P = [['Obra Los Tilos', '40 bolsas', 150, 78], ['Ferretería Paz', '6 cajas', 268, 150], ['Corralón Norte', '2 pallets', 356, 62]], RUTA = 'M40 196H150V78H268V150H356V62', LLEGA = [5.2, 7.7, 10.2];
 export function montar(el) {

@@ -1,8 +1,8 @@
-import cfg from './config.js';
-import RUBROS from './rubros.js';
-import { indexar, buscar, plano } from './buscador.js';
-import { crearProbador } from './probador.js';
-import { escenas, escenaGracias } from './escenas/escenas.js';
+import cfg from './config.js?v=4ab938fb06';
+import RUBROS from './rubros.js?v=4ab938fb06';
+import { indexar, buscar, plano } from './buscador.js?v=4ab938fb06';
+import { crearProbador } from './probador.js?v=4ab938fb06';
+import { escenas, escenaGracias } from './escenas/escenas.js?v=4ab938fb06';
 
 const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
 const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -178,7 +178,7 @@ new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { ev
 { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { evento('seccion', e.target.dataset.traba || e.target.id); o.unobserve(e.target); } }), { threshold: .3 }); [...paradas.slice(1), $('#rubros'), $('#pantallas'), $('#modulos'), $('#retiro'), $('#demo')].forEach(x => o.observe(x)); }
 
 let intentos = 0;
-const armarMundo = () => import('./mundo.js' + (intentos ? '?r=' + intentos : '')).then(m => {
+const armarMundo = () => import('./mundo.js?v=4ab938fb06' + (intentos ? '&r=' + intentos : '')).then(m => {
   const lienzo = $('#escena3d');
   mundo = m.crearMundo(lienzo, { quieto, alPerder: () => { // se perdió la memoria gráfica: imagen fija y, hasta dos veces, un lienzo nuevo
     mundo = null; $('.lienzo').classList.remove('viva'); const otro = lienzo.cloneNode(); otro.removeAttribute('style'); lienzo.replaceWith(otro); if (intentos++ < 2) armarMundo();

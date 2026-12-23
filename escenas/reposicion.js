@@ -1,4 +1,4 @@
-import { tramo, lim, num, toque, estilo } from './base.js';
+import { tramo, lim, num, toque, estilo } from './base.js?v=4ab938fb06';
 export const duracion = 12;
 const P = [['Cemento 50 kg', 401, 281, 320], ['Hierro del 8', 190, 140, 90], ['Ladrillo hueco 12', 6100, 5200, 3000], ['Cal 25 kg', 118, 96, 80]];
 export function montar(el) {

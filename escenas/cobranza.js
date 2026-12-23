@@ -1,4 +1,4 @@
-import { tramo, lim, pesos, toque, estilo } from './base.js';
+import { tramo, lim, pesos, toque, estilo } from './base.js?v=4ab938fb06';
 export const duracion = 12;
 const M = [['02/12', 'Venta VTA-2260', 964000], ['15/12', 'Venta VTA-2318', 1176000], ['23/12', 'Transferencia', -1500000]], LIMITE = 3000000, CUANDO = [.6, 2, 7.2];
 export function montar(el) {

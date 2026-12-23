@@ -4,7 +4,7 @@
 // Cada entrada es un paso de la sección «Miralo trabajar». Se reproducen seguidos, solos.
 // Los cuatro ya tienen su animación. Para cambiar una, dejá UNA de estas tres líneas:
 //
-//   modulo: './reparto.js'          animación en JavaScript (ver pedido.js)
+//   modulo: './reparto.js?v=4ab938fb06'          animación en JavaScript (ver pedido.js)
 //   html:   'escenas/reparto.html'  página propia: HTML, CSS, Lottie, Rive…
 //   video:  'escenas/reparto.mp4'   video exportado
 //
@@ -13,13 +13,13 @@
 // ─────────────────────────────────────────────────────────────────────────
 export const escenas = [
   { id: 'pedido', titulo: 'Cargar un pedido', bajada: 'Lo cargás una vez y todos se enteran.', poster: 'img/pantalla-pedido.jpg', alt: 'Pantalla de pedidos del ERP',
-    modulo: './pedido.js' },
+    modulo: './pedido.js?v=4ab938fb06' },
   { id: 'reposicion', titulo: 'Reponer a tiempo', bajada: 'El sistema ve qué falta y arma la compra.', poster: 'img/pantalla-reposicion.jpg', alt: 'Pantalla de stock mínimo y reposición del ERP',
-    modulo: './reposicion.js' },
+    modulo: './reposicion.js?v=4ab938fb06' },
   { id: 'reparto', titulo: 'Armar el reparto', bajada: 'Cada parada con su carga y su estado.', poster: 'img/pantalla-reparto.jpg', alt: 'Pantalla de logística y reparto del ERP',
-    modulo: './reparto.js' },
+    modulo: './reparto.js?v=4ab938fb06' },
   { id: 'cobranza', titulo: 'Seguir una cuenta', bajada: 'Cuánto debe, qué pagó y cuánto más puede comprar.', poster: 'img/pantalla-cobranza.jpg', alt: 'Pantalla de cuenta corriente de un cliente del ERP',
-    modulo: './cobranza.js' },
+    modulo: './cobranza.js?v=4ab938fb06' },
 ];
 
 // Espacio extra: aparece después de enviar el pedido, cuando la persona ya dejó sus datos.
