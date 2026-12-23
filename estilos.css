@@ -233,6 +233,8 @@ body:has(.camino){background:var(--azul)}
 /* Hoy y con Deploy Data: cada lado con su texto. «Nos pasa» solo tiene sentido del lado de hoy */
 .sale{display:grid}.sale p{grid-area:1/1;transition:opacity .3s}.sale .ahora{opacity:0;visibility:hidden}
 .giro[aria-pressed=true]~.sale .antes,.giro[aria-pressed=true]~.pasa{opacity:0;visibility:hidden}.giro[aria-pressed=true]~.sale .ahora{opacity:1;visibility:visible}
+/* En una sola columna lo que no se ve no ocupa lugar: así el espacio entre horarios es el mismo en los dos modos */
+@media(max-width:620px){.escena{grid-template-rows:none;grid-row:auto}.giro[aria-pressed=true]~.pasa,.giro[aria-pressed=true]~.sale .antes{display:none}}
 .chips:not(.todos) .extra:not([aria-pressed=true]){display:none}.mas{padding-inline:6px}
 @media(min-width:701px){#tabs-rubro .chip.extra{display:block!important}#tabs-rubro .mas{display:none}}
 
