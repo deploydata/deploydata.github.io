@@ -123,7 +123,7 @@ $('#quiero-retiro').onclick = () => cambiar('retiro', !f.retiro);
     fin = [m.left - r.left + (CENTRO[0] - 46) * escala, m.top - r.top + (CENTRO[1] - 12) * escala];
     let d = `M${a}L${b}`; despegue = 1;
     if (en === 2) {
-      const sale = alto.matches ? [a[0], fin[1] - 84] : [ps[2].offsetLeft - 84, a[1]], recto = `M${a}L${sale}`; guia.setAttribute('d', recto); despegue = guia.getTotalLength();
+      const sale = alto.matches ? [a[0], fin[1] - 84] : [Math.max(ps[2].offsetLeft - 84, $('.cuenta', ruta).getBoundingClientRect().right - r.left + 4), a[1]], recto = `M${a}L${sale}`; guia.setAttribute('d', recto); despegue = guia.getTotalLength();
       d = recto + (alto.matches ? `C${sale[0]},${sale[1] + 56} ${fin[0] - 22},${fin[1] - 84} ${fin}` : `C${sale[0] + 84},${sale[1]} ${fin[0] - 66},${fin[1] - 128} ${fin}`);
     }
     guia.setAttribute('d', d); largo = guia.getTotalLength(); if (en === 2) despegue /= largo;
