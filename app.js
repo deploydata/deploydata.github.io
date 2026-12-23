@@ -48,13 +48,14 @@ function cambiar(g, v, { pintar = true } = {}) {
   if (lead) return;
   if (g === 'trabas') f.trabas = f.trabas.includes(v) ? f.trabas.filter(x => x !== v) : [...f.trabas, v]; else f[g] = v;
   evento('respuesta', g);
-  if (g === 'rubro') mundo?.saltar();
+  if (g === 'rubro' && v) mundo?.saltar();
   if (g === 'trabas') mundo?.marcar(OP.trabas.findIndex(o => o[0] === v), f.trabas.includes(v));
   reflejar(); if (pintar) paso();
 }
+const SIN_RUBRO = [$('#bajada').innerHTML, $('#pista').innerHTML]; // los textos de la portada antes de elegir
 function reflejar() {
   $$('[data-grupo=rubro] .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.rubro));
-  if (f.rubro) { $('#bajada').textContent = RUBROS[f.rubro].bajada; $('#pista').innerHTML = 'Anotado. Bajá y marcá lo que también te pasa a vos.'; }
+  if (f.rubro) { $('#bajada').textContent = RUBROS[f.rubro].bajada; $('#pista').innerHTML = 'Anotado. Bajá y marcá lo que también te pasa a vos.'; } else [$('#bajada').innerHTML, $('#pista').innerHTML] = SIN_RUBRO;
   $$('.parada').forEach(p => { const si = f.trabas.includes(p.dataset.traba), b = $('.traba', p); b.setAttribute('aria-pressed', si); b.textContent = si ? 'Marcado' : 'Nos pasa'; });
   $$('.area').forEach(a => a.classList.toggle('clave', (AREAS[f.rubro] || []).includes($('h3', a).textContent)));
   verCaso(f.rubro); $$('.pasa').forEach(b => { const si = f.trabas.includes(b.dataset.pasa); b.setAttribute('aria-pressed', si); b.textContent = si ? 'Marcado' : 'Nos pasa'; });
@@ -73,7 +74,8 @@ function plegar(caja) {
   const cs = $$('.chip', caja), mas = crear('button', { type: 'button', className: 'enlace mas', textContent: 'Ver más rubros', onclick: () => { caja.classList.add('todos'); mas.remove(); cs[VISIBLES].focus({ preventScroll: true }); } });
   cs.forEach((c, i) => c.classList.toggle('extra', i >= VISIBLES)); caja.append(mas); return caja;
 }
-$('[data-grupo=rubro]').append(...OP.rubro.map(([v, t]) => { const b = crear('button', { type: 'button', className: 'chip', textContent: t, onclick: () => cambiar('rubro', v) }); b.dataset.v = v; return b; })); plegar($('[data-grupo=rubro]')); if ($('#tabs-rubro')) plegar($('#tabs-rubro'));
+$('[data-grupo=rubro]').append(...OP.rubro.map(([v, t]) => { const b = crear('button', { type: 'button', className: 'chip', textContent: t, onclick: () => cambiar('rubro', f.rubro === v ? null : v) }); // tocar el elegido lo suelta
+  b.dataset.v = v; return b; })); plegar($('[data-grupo=rubro]')); if ($('#tabs-rubro')) plegar($('#tabs-rubro'));
 $$('.parada').forEach(p => $('.traba', p).onclick = () => { trabasListas = true; cambiar('trabas', p.dataset.traba); });
 
 $$('[data-tab]').forEach(b => { b.onclick = () => lead ? verCaso(b.dataset.tab) : cambiar('rubro', b.dataset.tab); });
@@ -291,20 +293,20 @@ function contacto() {
   fo.innerHTML = `<h3>¿A quién le escribimos?</h3><p class="chico">Con esto alcanza para preparar tu demo.</p>
   <label class="campo"><span>Tu nombre</span><input id="nombre" name="nombre" autocomplete="name" maxlength="80" required><small id="e-nombre"></small></label>
   <label class="campo"><span>Nombre de la empresa <i>(opcional)</i></span><input id="empresa" name="empresa" autocomplete="organization" maxlength="120"></label>
-  <label class="campo"><span>Email</span><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" autocapitalize="off" spellcheck="false" aria-describedby="e-email"><small id="e-email"></small></label>
-  <label class="campo"><span>Celular con WhatsApp</span><input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" aria-describedby="e-celular"><small id="e-celular">Con el email o el celular alcanza.</small></label>
+  <label class="campo"><span>Email</span><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" autocapitalize="off" spellcheck="false" required aria-describedby="e-email"><small id="e-email"></small></label>
+  <label class="campo"><span>Celular con WhatsApp</span><input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" required aria-describedby="e-celular"><small id="e-celular"></small></label>
   <label class="acepto"><input type="checkbox" id="novedades" name="novedades"><span>Quiero recibir por email información sobre Deploy Data, novedades y lanzamientos. Puedo darme de baja cuando quiera.</span></label>
   <label class="trampa" aria-hidden="true">Sitio web<input name="web" tabindex="-1" autocomplete="off"></label>
   <button class="boton">Pedir mi demo</button><small id="e-envio" role="alert" class="legal" style="display:block"></small>
   <p class="legal">Usamos estos datos para coordinar la demo y responderte. No los compartimos con terceros para publicidad. <a href="privacidad.html">Privacidad</a></p>`;
   const n = $('#nombre', fo), ma = $('#email', fo), ce = $('#celular', fo), nov = $('#novedades', fo), em = $('#empresa', fo); n.value = borrador.nombre; em.value = borrador.empresa; ma.value = borrador.email; ce.value = borrador.celular; nov.checked = borrador.novedades;
   fo.oninput = () => { borrador = { nombre: n.value, empresa: em.value, email: ma.value, celular: ce.value, novedades: nov.checked }; evento('formulario'); };
-  const marcar = (i, msg) => { const l = i.closest('.campo'); l.classList.toggle('mal', !!msg); i.setAttribute('aria-invalid', !!msg); $('small', l).textContent = msg || (i === ce ? 'Con el email o el celular alcanza.' : ''); return !msg; };
+  const marcar = (i, msg) => { const l = i.closest('.campo'); l.classList.toggle('mal', !!msg); i.setAttribute('aria-invalid', !!msg); $('small', l).textContent = msg; return !msg; };
   const okN = () => marcar(n, n.value.trim().length < 2 ? 'Escribí tu nombre.' : '');
-  const okM = () => { const v = ma.value.trim(); return marcar(ma, v ? (esMail(v) ? '' : 'Revisá el email: parece incompleto.') : nov.checked ? 'Para mandarte novedades necesitamos tu email.' : ce.value.trim() ? '' : 'Dejanos un email o un celular.'); };
-  const okC = () => { const v = ce.value.trim(); return marcar(ce, !v || esTel(v) ? '' : 'Escribí el número con código de área. Ej.: 11 2345 6789.'); };
+  const okM = () => { const v = ma.value.trim(); return marcar(ma, !v ? 'Escribí tu email.' : esMail(v) ? '' : 'Revisá el email: parece incompleto.'); };
+  const okC = () => { const v = ce.value.trim(); return marcar(ce, !v ? 'Escribí tu celular.' : esTel(v) ? '' : 'Escribí el número con código de área. Ej.: 11 2345 6789.'); };
   const mal = i => i.closest('.campo').classList.contains('mal');
-  n.oninput = () => mal(n) && okN(); ma.oninput = () => mal(ma) && okM(); ce.oninput = () => { if (mal(ce)) okC(); if (mal(ma)) okM(); }; ma.onblur = () => ma.value && okM(); ce.onblur = () => ce.value && okC(); nov.onchange = () => { if (mal(ma)) okM(); };
+  n.oninput = () => mal(n) && okN(); ma.oninput = () => mal(ma) && okM(); ce.oninput = () => mal(ce) && okC(); ma.onblur = () => ma.value && okM(); ce.onblur = () => ce.value && okC();
   fo.onsubmit = async ev => {
     ev.preventDefault(); const a = okN(), b = okM(), d = okC(); if (!a || !b || !d) { (!a ? n : !b ? ma : ce).focus(); return; }
     const nom = n.value.trim(), emp = em.value.trim(), email = ma.value.trim(), celular = ce.value.trim(), novedades = nov.checked, contacto = [email, celular].filter(Boolean).join(' · ');
