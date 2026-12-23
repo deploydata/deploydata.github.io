@@ -309,6 +309,10 @@ details p{padding:0 40px 22px 0;color:var(--suave);max-width:62ch}
 .campo small{display:block;margin-top:6px;font-size:15px;min-height:22px}.campo small:empty{display:none}
 .campo.mal input{border-color:var(--carton);border-width:4px}.campo.mal small{color:#ffe2bf;font-weight:650}
 .legal{font-size:14px;max-width:46ch;margin-top:16px}
+.acepto{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;max-width:460px;margin:4px 0 22px;padding-block:6px;font-size:16px;line-height:1.4;cursor:pointer}
+.acepto input{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--noche);border-radius:6px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.acepto input::after{content:"";width:7px;height:13px;border:solid var(--noche);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(42deg);opacity:0}
+.acepto input:checked{background:var(--carton)}.acepto input:checked::after{opacity:1}
 .trampa{position:absolute;left:-9999px}
 .entra{animation:entra .5s var(--sale)}
 @keyframes entra{from{transform:translateY(14px);opacity:0}}
