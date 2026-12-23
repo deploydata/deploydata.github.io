@@ -20,6 +20,17 @@ const CAM = [
   { x: 34.6, z: -30.6, alto: 53, ancho: 43, giro: 45, sube: 56 },
 ];
 
+// Celular y tableta: la escena se ve en el hueco sobre cada texto, casi cuadrado. ancho = cuánto entra a lo ancho cuando la cámara llega
+const CAM_MOVIL = [
+  { x: 7, z: -4, ancho: 38, giro: 30, sube: 60 },
+  { x: 1.4, z: -3.6, ancho: 14, giro: 40, sube: 42 },
+  { x: 13.8, z: -1.8, ancho: 15.5, giro: 48, sube: 46 },
+  { x: 15.5, z: -15.5, ancho: 16, giro: 40, sube: 50 },
+  { x: 29, z: -15.5, ancho: 13, giro: 52, sube: 48 },
+  { x: 26, z: -36, ancho: 15, giro: 36, sube: 46 },
+  { x: 43.4, z: -38.4, ancho: 25, giro: 40, sube: 44 },
+];
+
 export function crearMundo(lienzo, { quieto = false } = {}) {
   const r = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' });
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
@@ -136,7 +147,7 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     for (const [im, i, m] of u.fijas) { im.setMatrixAt(i, mt.multiplyMatrices(mk, m)); im.instanceMatrix.needsUpdate = true; }
   }
 
-  let v = -1, meta = -1, salto = 0, vivo = true, raf = 0, antes = 0, W = 1, H = 1, movil = false, px = 0, py = 0, dx = 0, dy = 0;
+  let v = -1, meta = -1, salto = 0, vivo = true, raf = 0, antes = 0, W = 1, H = 1, movil = false, centro = .27, centroMeta = .27, px = 0, py = 0, dx = 0, dy = 0;
   const lerp = (a, b, k) => a + (b - a) * k, suave = k => k * k * (3 - 2 * k), lim = (x, a, b) => Math.min(b, Math.max(a, x));
   const der = new T.Vector3(), arr = new T.Vector3(), atr = new T.Vector3(), foco = new T.Vector3();
 
@@ -168,13 +179,14 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
     torre.forEach(([m, h], j) => { const e = Math.max(.4, h * suave(lim(sube * 1.5 - j * .22, 0, 1))); m.scale.y = e; m.position.y = .5 + e / 2; });
 
     // Cámara: gira y cambia de altura entre paradas
-    const c = lim(v + 1, 0, 6), n = Math.min(5, Math.floor(c)), f = suave(c - n), A = CAM[n], B = CAM[n + 1], en = q => lerp(A[q], B[q], f), portada = 1 - lim(c, 0, 1);
+    const c = lim(v + 1, 0, 6), n = Math.min(5, Math.floor(c)), f = suave(c - n), K = movil ? CAM_MOVIL : CAM, A = K[n], B = K[n + 1], en = q => lerp(A[q], B[q], f), portada = 1 - lim(c, 0, 1);
     // Mientras el camión anda, la cámara va con él
-    const sigo = v > 3 && v < 4 ? suave(Math.min(1, Math.sin((v - 3) * Math.PI) * 1.6)) : 0, tx = lerp(en('x'), 28, sigo), tz = lerp(en('z'), camion.position.z - .6, sigo), asp = W / H; let alto = en('alto') + Math.sin(f * Math.PI) * 2.5, corre = 0;
-    if (movil) alto *= Math.max(1, lerp(.97, .81, 1 - portada) / asp);
+    const sigo = v > 3 && v < 4 ? suave(Math.min(1, Math.sin((v - 3) * Math.PI) * 1.6)) : 0, tx = lerp(en('x'), 28, sigo), tz = lerp(en('z'), camion.position.z - .6, sigo), asp = W / H; let alto, corre = 0;
+    // En celular se aleja al salir de una parada y se acerca mientras el hueco sube, al ritmo del dedo
+    if (movil) alto = lerp(A.ancho, B.ancho, n ? f : 1 - (1 - (c - n)) ** 1.6) * (1 + (n ? .55 * Math.sin(Math.PI * (c - n) ** .8) : 0)) * Math.max(1 / asp, .8 / Math.max(.2, .46 - 72 / H));
     else alto = Math.max(en('ancho') + Math.sin(f * Math.PI) * 2.5, 13 * (W / 2) / (H - 84)) * H / (W / 2);
     cam.top = alto / 2; cam.bottom = -alto / 2; cam.right = alto * asp / 2; cam.left = -cam.right;
-    if (movil) cam.setViewOffset(W, H, 0, H * (asp > .6 ? .13 : .24 - .03 * Math.max(0, 1 - Math.abs(v))), W, H);
+    if (movil) { centro = dt === Infinity ? centroMeta : lerp(centro, centroMeta, 1 - Math.exp(-dt * 14)); cam.setViewOffset(W, H, 0, H * (.5 - centro), W, H); }
     else { corre = -W / 4; cam.setViewOffset(W, H, corre, -34, W, H); }
     dx = lerp(dx, px, .06); dy = lerp(dy, py, .06);
     const g = (en('giro') + dx * 6) * Math.PI / 180; foco.set(tx, 2, tz);
@@ -190,7 +202,7 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
       const sx = W * .75 + X * px1, sy = H / 2 + 34 - Y * px1; const h = dentro ? 10 : 0; // margen para salir: sin él, una pieza justo en el borde titila
       return sx - ex * px1 > L - h && sx + ex * px1 < R + h && sy - ey * px1 > S - h && sy + ey * px1 < I + h;
     };
-    for (const q of unidades) { const va = !q.fuera && (movil || entra(q.g.position, q.medio, q.semi, q.k > .5)) ? 1 : 0; q.k = Math.abs(va - q.k) < .003 ? va : lerp(q.k, va, paso); armar(q, q.k); }
+    for (const q of unidades) { const va = !q.fuera && !(movil && asp > .6 && v < .1 && q.g.position.z < -5) && (movil || entra(q.g.position, q.medio, q.semi, q.k > .5)) ? 1 : 0; q.k = Math.abs(va - q.k) < .003 ? va : lerp(q.k, va, paso); armar(q, q.k); }
     for (const b2 of banderas) { const q = b2.userData, va = q.hay && (movil || entra(b2.position, { x: .4, y: 1.7, z: 0 }, { x: 1, y: 1.7, z: .1 }, q.k > .5)) ? 1 : 0; q.k = lerp(q.k ?? 0, va, quieto ? 1 : Math.min(paso, .3)); b2.visible = q.k > .01; b2.scale.setScalar(Math.max(.0001, q.k)); }
   }
   function cuadro(ms) {
@@ -205,7 +217,8 @@ export function crearMundo(lienzo, { quieto = false } = {}) {
   new IntersectionObserver(([e]) => { vivo = e.isIntersecting; if (vivo) pedir(); }).observe(lienzo.parentElement);
   if (!quieto && matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; }, { passive: true });
   return {
-    ir(x) { meta = x; pedir(); },
+    // y: a qué altura del lienzo va el centro de la escena, de 0 a 1 (solo celular)
+    ir(x, y) { meta = x; if (y !== undefined) centroMeta = y; pedir(); },
     saltar() { if (!quieto) { salto = .001; pedir(); } },
     marcar(i, si) { if (banderas[i]) { banderas[i].userData.hay = si ? 1 : 0; pedir(); } },
     get dibujos() { return r.info.render.calls; },

@@ -80,7 +80,7 @@ img,canvas{max-width:100%;display:block}
 .ficha-erp dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--linea)}
 .ficha-erp dt{color:var(--gris)}.ficha-erp dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:560}
 .ficha-erp .fuerte{font-weight:760}
-.est{font-size:13px;font-weight:660;border-radius:99px;padding:4px 11px;white-space:nowrap}
+.est{flex:none;font-size:13px;font-weight:660;border-radius:99px;padding:4px 11px;white-space:nowrap}
 .est.azul{background:#e6ebff;color:#2038c0}.est.ambar{background:#fff0d6;color:#7a4700}.est.verde{background:#dcf6e6;color:#0b6534}
 .dicho{margin-top:22px;display:flex;align-items:center;gap:16px;justify-content:space-between}
 .dicho q{quotes:"«" "»";font-size:18px;font-weight:600;line-height:1.3}

@@ -88,12 +88,21 @@ $('#quiero-retiro').onclick = () => cambiar('retiro', !f.retiro);
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#charla').classList.add('va'); o.disconnect(); } }, { threshold: .4 }).observe($('#charla'));
 
 const paradas = $$('[data-parada]');
-let centros = [];
-const medir = () => { $('.mundo').style.setProperty('--portada', paradas[0].offsetHeight + 'px'); centros = paradas.map(p => { const b = p.getBoundingClientRect(); return b.top + scrollY + b.height / 2; }); };
+let centros = [], topes = [];
+const medir = () => { $('.mundo').style.setProperty('--portada', paradas[0].offsetHeight + 'px'); const c = paradas.map(p => p.getBoundingClientRect()); topes = c.map(b => b.top + scrollY); centros = c.map((b, i) => topes[i] + b.height / 2); };
 function alMover() {
+  if (innerWidth <= 1000) return moverMovil();
   const y = scrollY + innerHeight / 2; let i = 0; while (i < centros.length - 1 && y > centros[i + 1]) i++;
   const sig = centros[i + 1], k = sig ? Math.min(1, Math.max(0, (y - centros[i]) / (sig - centros[i]))) : 0;
-  mundo?.ir(Math.max(i - 1 + k, innerWidth <= 1000 ? 0 : -1)); // en celular la portada no tiene maqueta: se arranca en la primera escena
+  mundo?.ir(i - 1 + k);
+}
+// En celular cada escena avanza mientras su hueco sube desde el pie de la pantalla hasta el menú, y la cámara lo acompaña
+function moverMovil() {
+  const H = innerHeight, lim = x => Math.min(1, Math.max(0, x)), tops = topes.slice(1).map(t => t - scrollY);
+  const suma = tops.reduce((a, t) => a + lim(1 - t / H), 0), n = Math.min(tops.length - 1, Math.floor(suma)), f = suma - n;
+  const lienzo = $('.lienzo').getBoundingClientRect(), centro = i => Math.max(0, tops[i]) + (H * .46 + 72 * lim(1 - tops[i] / H)) / 2 - lienzo.top;
+  const q = n ? lim((f - .1) / .45) : 1, s = q * q * (3 - 2 * q), y = (n ? centro(n - 1) * (1 - s) : 0) + centro(n) * s;
+  mundo?.ir(suma - 1, y / lienzo.height);
 }
 addEventListener('scroll', alMover, { passive: true }); new ResizeObserver(() => { medir(); alMover(); }).observe(document.body); medir(); alMover();
 new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { evento('parada', e.target.dataset.traba || 'portada'); o.unobserve(e.target); } }), { threshold: .4 }).observe(paradas[0]);
