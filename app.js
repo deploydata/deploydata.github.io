@@ -128,21 +128,23 @@ function moverMovil() {
   const suma = tops.reduce((a, t) => a + lim(1 - t / H), 0), n = Math.min(tops.length - 1, Math.floor(suma)), f = suma - n;
   const lienzo = $('.lienzo').getBoundingClientRect(), centro = i => Math.max(0, tops[i]) + (H * .46 + 72 * lim(1 - tops[i] / H)) / 2 - lienzo.top;
   const q = n ? lim(f / .65) : 1, s = q * q * (3 - 2 * q), y = (n ? centro(n - 1) * (1 - s) : 0) + centro(n) * s;
-  mundo?.ir(suma - 1, y / lienzo.height);
+  // El recorrido avanza parejo con el dedo, de punta a punta: sin tramos en los que se desliza y nada se mueve
+  let i = 0; while (i < topes.length - 2 && scrollY >= topes[i + 1]) i++;
+  mundo?.ir(i - 1 + lim((scrollY - topes[i]) / (topes[i + 1] - topes[i])), y / lienzo.height);
 }
 addEventListener('scroll', alMover, { passive: true }); new ResizeObserver(() => { medir(); alMover(); }).observe(document.body); medir(); alMover();
 new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { evento('parada', e.target.dataset.traba || 'portada'); o.unobserve(e.target); } }), { threshold: .4 }).observe(paradas[0]);
 { const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { evento('seccion', e.target.dataset.traba || e.target.id); o.unobserve(e.target); } }), { threshold: .3 }); [...paradas.slice(1), $('#rubros'), $('#pantallas'), $('#modulos'), $('#retiro'), $('#demo')].forEach(x => o.observe(x)); }
 
 let intentos = 0;
-const armarMundo = () => import('./mundo.js').then(m => {
+const armarMundo = () => import('./mundo.js' + (intentos ? '?r=' + intentos : '')).then(m => {
   const lienzo = $('#escena3d');
   mundo = m.crearMundo(lienzo, { quieto, alPerder: () => { // se perdió la memoria gráfica: imagen fija y, hasta dos veces, un lienzo nuevo
     mundo = null; $('.lienzo').classList.remove('viva'); const otro = lienzo.cloneNode(); otro.removeAttribute('style'); lienzo.replaceWith(otro); if (intentos++ < 2) armarMundo();
   } }); if (location.port === '4804') window.__mundo = mundo;
   f.trabas.forEach(t => mundo.marcar(OP.trabas.findIndex(o => o[0] === t), true)); alMover();
   requestAnimationFrame(() => $('.lienzo').classList.add('viva'));
-}).catch(e => console.warn('Sin 3D, queda la imagen fija.', e));
+}).catch(e => { console.warn('Sin 3D, queda la imagen fija.', e); if (intentos++ < 2) setTimeout(armarMundo, 1500 * intentos); });
 armarMundo();
 
 /* ── Barra: cuánto falta ───────────────────────────────────────── */

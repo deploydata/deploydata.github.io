@@ -23,9 +23,9 @@ const CAM = [
 // Celular y tableta: la escena se ve en el hueco sobre cada texto, casi cuadrado. ancho = cuánto entra a lo ancho.
 // Es una sola toma de seguimiento: distancia fija, giro siempre hacia el mismo lado, y un único alejamiento al final.
 const CAM_MOVIL = [
-  { x: -1.5, z: -3.6, ancho: 17, giro: 46, sube: 47 },
-  { x: 1.4, z: -3.6, ancho: 17, giro: 45, sube: 47 },
-  { x: 13.8, z: -1.8, ancho: 17, giro: 44, sube: 47 },
+  { x: -9.5, z: -2.6, ancho: 17, giro: 46, sube: 47 },
+  { x: 4, z: -3.2, ancho: 17, giro: 45, sube: 47 },
+  { x: 15, z: -2.6, ancho: 17, giro: 44, sube: 47 },
   { x: 15.5, z: -15.5, ancho: 17, giro: 43, sube: 47 },
   { x: 29, z: -15.5, ancho: 17, giro: 42, sube: 47 },
   { x: 26, z: -36, ancho: 17, giro: 41, sube: 47 },
@@ -76,6 +76,10 @@ export function crearMundo(lienzo, { quieto = false, alPerder } = {}) {
   const ladrillos = (x, z, capas = 5) => { const g = pallet(x, z); for (let n = 0; n < capas; n++) for (let a = 0; a < 4; a++) for (const b of [-.52, .52]) caja(g, (a + n) % 2 ? C.medio : C.claro, .58, .36, .96, -.93 + a * .62, .36 + n * .39, b); return g; };
   const canos = (x, z) => { const g = grupo(x, z); [[-.95, .36], [-.2, .36], [.55, .36], [-.57, .98], [.18, .98], [-.2, 1.6]].forEach(([a, y], i) => rueda(g, i % 2 ? C.claro : C.palido, .36, 5.4, a, y, 0, 'z')); for (const d of [-1.7, 1.7]) for (const a of [-1.5, 1.1]) caja(g, C.noche, .16, 1.7, .16, a, 0, d); return g; };
   const arido = (x, z, rad, c) => { const g = grupo(x, z), m = new T.Mesh(new T.ConeGeometry(rad, rad * .78, 8), new T.MeshLambertMaterial({ color: c, flatShading: true })); m.position.y = rad * .36; m.castShadow = m.receiveShadow = true; g.add(m); return g; };
+
+  // Solo en celular: un tramo de cinta antes del comienzo, para que la caja ya venga andando cuando aparece la primera escena
+  const desde = unidades.length; cinta(new T.Vector3(-19, 0, 0), new T.Vector3(-2, 0, 0)); bolsas(-6.4, -4.4, 3); ladrillos(-10.4, -4.6, 5); bolsas(-14.6, -4.4, 4); ladrillos(-6.8, 3.8, 2);
+  const previa = unidades.slice(desde);
 
   // 0 · El pedido llega por teléfono o por mostrador
   { const g = grupo(-.6, -3.6); caja(g, C.noche, 4.4, 7.6, .5, 0, 0, 0); caja(g, C.palido, 3.9, 6.9, .1, 0, .35, .28, false);
@@ -163,9 +167,9 @@ export function crearMundo(lienzo, { quieto = false, alPerder } = {}) {
     const b = lienzo.parentElement.getBoundingClientRect(); W = b.width || 1; H = b.height || 1; movil = innerWidth <= 1000;
     r.setPixelRatio(Math.min(devicePixelRatio, movil ? nitidez : 1.75)); r.setSize(W, H, false);
   }
-  // Pone la caja y el camión en el punto u del recorrido y devuelve la altura de la caja
-  function mover(u) {
-    const i = Math.min(4, Math.floor(u)), k = suave(lim((u - i) * 1.25 - .12, 0, 1));
+  // Pone la caja y el camión en el punto u del recorrido y devuelve la altura de la caja. parejo = sin frenar en cada parada
+  function mover(u, parejo) {
+    const i = lim(Math.floor(u), 0, 4), k = parejo ? u - i : suave(lim((u - i) * 1.25 - .12, 0, 1));
     let y = .96;
     // Un solo recorrido sin saltos: cinta, camión, vereda. Al subir y bajar, la caja se levanta antes de cruzar la baranda.
     const viaje = lim(u - 3, 0, 1), llega = suave(lim(viaje / .6, 0, 1)), baja = lim((viaje - .6) / .24, 0, 1), sigue = suave(lim((viaje - .84) / .16, 0, 1));
@@ -176,14 +180,16 @@ export function crearMundo(lienzo, { quieto = false, alPerder } = {}) {
     else pasar(carga, [25.6, .16, -34.6], baja, 2, suave(lim((baja - .2) / .22, 0, 1))); // primero se aparta del toldo, después cruza
     return y;
   }
-  // El camino que sigue la cámara en celular: el de la caja, con las esquinas y los frenos suavizados
-  const FINO = 80, crudo = Array.from({ length: 5 * FINO + 1 }, (_, j) => { mover(j / FINO); return [pedido.position.x, pedido.position.z]; });
-  const camino = crudo.map((_, j) => { let x = 0, z = 0, w = 0; for (let d = -54; d <= 54; d++) { const g = Math.exp(-d * d / 648), q = crudo[lim(j + d, 0, 5 * FINO)]; x += q[0] * g; z += q[1] * g; w += g; } return [x / w, z / w]; });
-  const enCamino = (u, e) => { const j = lim(u, 0, 5) * FINO, a = Math.min(5 * FINO - 1, Math.floor(j)); return lerp(camino[a][e], camino[a + 1][e], j - a); };
+  // En celular la caja ya viene andando cuando aparece la primera escena: viene por el tramo previo (u negativo)
+  const marcha = q => q < 0 ? -.8 + (q + 1) * .97 : q < 1 ? .17 + q * .83 : Math.min(5, q);
+  // El camino que sigue la cámara en celular: el de la caja, con las esquinas y los frenos suavizados. Va de v = -1 a v = 5
+  const FINO = 80, crudo = Array.from({ length: 6 * FINO + 1 }, (_, j) => { mover(marcha(j / FINO - 1), true); return [pedido.position.x, pedido.position.z]; });
+  const camino = crudo.map((_, j) => { let x = 0, z = 0, w = 0; for (let d = -60; d <= 60; d++) { const g = Math.exp(-d * d / 968), q = crudo[lim(j + d, 0, 6 * FINO)]; x += q[0] * g; z += q[1] * g; w += g; } return [x / w, z / w]; });
+  const enCamino = (u, e) => { const j = lim(u + 1, 0, 6) * FINO, a = Math.min(6 * FINO - 1, Math.floor(j)); return lerp(camino[a][e], camino[a + 1][e], j - a); };
 
   // dt = Infinity deja todo en su lugar final, sin transición
   function posar(t, dt = Infinity) {
-    const y = mover(lim(v, 0, 5));
+    const y = movil ? mover(marcha(Math.max(-1, v)), true) : mover(lim(v, 0, 5));
     pedido.position.y = y + Math.sin(Math.min(1, salto) * Math.PI) * 1.5;
     pedido.rotation.y = salto < 1 ? suave(salto) * Math.PI * 2 : 0;
     for (const w of ruedas) w.rotation.x = camion.position.z / .5;
@@ -197,7 +203,7 @@ export function crearMundo(lienzo, { quieto = false, alPerder } = {}) {
     torre.forEach(([m, h], j) => { const e = Math.max(.4, h * suave(lim(sube * 1.5 - j * .22, 0, 1))); m.scale.y = e; m.position.y = .5 + e / 2; });
 
     // Cámara: gira y cambia de altura entre paradas
-    const c = lim(v + 1, 0, 6), n = Math.min(5, Math.floor(c)), f = suave(c - n), K = movil ? CAM_MOVIL : CAM, asp = W / H, A = movil && !n && asp > .6 ? PORTADA_TABLETA : K[n], B = K[n + 1], en = q => lerp(A[q], B[q], f), portada = 1 - lim(c, 0, 1);
+    const c = lim(v + 1, 0, 6), n = Math.min(5, Math.floor(c)), f = !movil ? suave(c - n) : n < 5 ? c - n : lerp(c - n, suave(c - n), .5), K = movil ? CAM_MOVIL : CAM, asp = W / H, A = movil && !n && asp > .6 ? PORTADA_TABLETA : K[n], B = K[n + 1], en = q => lerp(A[q], B[q], f), portada = 1 - lim(c, 0, 1);
     // Celular: la cámara va con la caja; de una parada a otra solo cambia, de a poco, el encuadre. Escritorio: va con el camión mientras anda
     const guia = (e, q) => enCamino(v, e) + lerp(A[q] - enCamino(n - 1, e), B[q] - enCamino(n, e), f);
     const sigo = v > 3 && v < 4 ? suave(Math.min(1, Math.sin((v - 3) * Math.PI) * 1.6)) : 0, tx = movil ? guia(0, 'x') : lerp(en('x'), 28, sigo), tz = movil ? guia(1, 'z') : lerp(en('z'), camion.position.z - .6, sigo); let alto, corre = 0;
@@ -214,6 +220,7 @@ export function crearMundo(lienzo, { quieto = false, alPerder } = {}) {
 
     // Qué unidades entran completas en su mitad
     cam.matrixWorld.extractBasis(der, arr, atr); const px1 = H / alto, L = W / 2 + 14, R = W - 14, S = 78, I = H - 14, paso = dt === Infinity ? 1 : 1 - Math.exp(-dt * 8);
+    for (const q of previa) q.fuera = !movil || v > 1.8; // lejos de la vista, y así no aparece al mostrar el negocio entero
     unidades.find(q => q.g === cartel).fuera = !movil && v > 1.55; // tapa el depósito
     const entra = (p, m, q, dentro) => {
       const X = der.x * (p.x + m.x - foco.x) + der.y * (m.y - foco.y) + der.z * (p.z + m.z - foco.z), Y = arr.x * (p.x + m.x - foco.x) + arr.y * (m.y - foco.y) + arr.z * (p.z + m.z - foco.z);
