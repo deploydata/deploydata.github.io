@@ -50,7 +50,7 @@ function reflejar() {
   $$('.parada').forEach(p => { const si = f.trabas.includes(p.dataset.traba), b = $('.traba', p); b.setAttribute('aria-pressed', si); b.textContent = si ? 'Marcado' : 'Nos pasa'; });
   $$('.area').forEach(a => a.classList.toggle('clave', (AREAS[f.rubro] || []).includes($('h3', a).textContent)));
   verCaso(f.rubro); $$('.pasa').forEach(b => { const si = f.trabas.includes(b.dataset.pasa); b.setAttribute('aria-pressed', si); b.textContent = si ? 'Marcado' : 'Nos pasa'; });
-  { const l = f.trabas; $('#nota-demo').replaceChildren(crear('b', { textContent: 'En tu demo' }), ...(l.length ? [] : [crear('p', { textContent: 'Lo que marques con «Nos pasa» se anota acá.' })]), ...l.slice(0, 3).map(t => crear('span', { textContent: nombre('trabas', t) })), ...(l.length > 3 ? [crear('span', { textContent: `y ${l.length - 3} más` })] : [])); }
+  { const l = f.trabas; $('#nota-demo').replaceChildren(crear('b', { textContent: 'En tu demo' }), ...(l.length ? [] : [crear('p', { textContent: 'Lo que marques con «Nos pasa» se anota acá.' })]), ...l.slice(0, l.length > 4 ? 3 : 4).map(t => crear('span', { textContent: nombre('trabas', t) })), ...(l.length > 4 ? [crear('span', { textContent: `y ${l.length - 3} más` })] : [])); $('#nota-demo').classList.toggle('llena', l.length > 3); }
   $('#quiero-retiro').setAttribute('aria-pressed', f.retiro); $('#quiero-retiro').textContent = f.retiro ? 'Anotado en tu pedido' : 'Me interesa para mi negocio';
   etiqueta(); barra();
 }

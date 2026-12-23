@@ -223,6 +223,8 @@ body:has(.camino){background:var(--azul)}
 /* Cada paso con su objeto */
 .mesa{height:178px;margin-bottom:18px;background:#fff;color:var(--tinta);border-radius:10px;padding:14px 16px;font-size:16px;overflow:hidden}
 .nota b{display:block;font-size:17px;padding-bottom:8px;border-bottom:3px solid var(--noche);margin-bottom:4px}.nota span{display:block;padding:6px 0;border-bottom:1px solid var(--linea);font-weight:600}
+/* Con cuatro renglones, más juntos: tienen que entrar enteros en la tarjeta */
+.nota.llena b{line-height:24px}.nota.llena span{padding:3px 0;line-height:20px}.nota.llena span:last-child{border:0}
 .hechos{list-style:none;margin:0;padding:0}.hechos li{padding:7px 0 7px 32px;position:relative;font-weight:600}.hechos li::before{content:"";position:absolute;left:0;top:9px;width:20px;height:20px;border-radius:5px;background:var(--azul)}.hechos li::after{content:"";position:absolute;left:7px;top:11px;width:5px;height:10px;border:solid #fff;border-width:0 2.500px 2.500px 0;transform:rotate(42deg)}
 .excel span{display:flex;justify-content:space-between;align-items:center;height:37px;padding:0 8px;border-bottom:1px solid var(--linea);transition:transform .7s var(--sale) .5s,background .4s .4s}.excel em{font-style:normal;font-variant-numeric:tabular-nums}
 .excel .error,.excel span:last-child{border-color:transparent}.va .excel .error{background:var(--carton);border-radius:6px;transform:translateY(78px);font-weight:660}.va .excel .error~span{transform:translateY(-37px)}
