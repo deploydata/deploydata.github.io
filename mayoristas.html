@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-rubro="mayorista">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERP para mayoristas y distribuidoras | Deploy Data</title>
+<meta name="description" content="Una lista de precios para cada revendedor, pedidos que se cargan una vez, reparto por zona y cobranza en ruta. Pedí una demo.">
+<!--sitio-->
+<link rel="canonical" href="https://deploydata.github.io/mayoristas">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://deploydata.github.io/mayoristas">
+<meta property="og:title" content="Cargás una venta. El resto se actualiza solo">
+<meta property="og:description" content="Una lista de precios para cada revendedor, pedidos que se cargan una vez, reparto por zona y cobranza en ruta. Pedí una demo.">
+<meta property="og:image" content="https://deploydata.github.io/img/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://deploydata.github.io/#org","name":"Deploy Data","url":"https://deploydata.github.io/"},{"@type":"SoftwareApplication","name":"Deploy Data ERP","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"es-AR","areaServed":"AR","publisher":{"@id":"https://deploydata.github.io/#org"},"description":"ERP web argentino para comercios, distribuidoras, fábricas y empresas de logística: ventas, precios, stock, entregas, reparto, flota, cobranzas, finanzas e impuestos."}]}</script>
+<!--/sitio-->
+<meta name="theme-color" content="#3452ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%233452ef'/%3E%3Cg fill='%23fff'%3E%3Crect x='8' y='18' width='4' height='8' rx='2'/%3E%3Crect x='15' y='12' width='4' height='14' rx='2'/%3E%3Crect x='22' y='15' width='4' height='11' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="nav" id="nav">
+  <a class="marca" href="#inicio" aria-label="Deploy Data, inicio"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Deploy Data</a>
+  <nav aria-label="Principal"><a href="#recorrido">Cómo funciona</a><a href="#rubros">Tu rubro</a><a href="#pantallas">Miralo trabajar</a><a href="#modulos">Módulos</a><a href="#preguntas">Preguntas</a></nav>
+  <a class="boton" href="#demo">Pedir una demo</a>
+</header>
+
+<main id="contenido">
+<div class="mundo" id="mundo">
+  <div class="tela" aria-hidden="true"><div class="lienzo"><canvas id="escena3d"></canvas></div></div>
+
+  <section class="hero" id="inicio" data-parada>
+    <div class="col">
+      <h1>El ERP para mayoristas y distribuidoras</h1>
+      <p class="bajada" id="bajada">Cada revendedor compra con su lista. El pedido se carga una vez: depósito lo prepara, el camión lo lleva y la cuenta corriente se actualiza.</p>
+      <fieldset class="arranque">
+        <legend>¿Qué negocio tenés?</legend>
+        <div class="chips" data-grupo="rubro"></div>
+      </fieldset>
+      <p class="chico" id="pista">Tocá una opción y seguí el pedido. O <a href="#demo">pedí la demo ahora</a>.</p>
+    </div>
+  </section>
+
+  <div id="recorrido">
+  <section class="parada" data-parada data-traba="pedidos"><div class="col">
+    <h2>El pedido entra una sola vez</h2>
+    <p>Llega por mostrador, por teléfono o por WhatsApp. Tu vendedor lo carga con la lista de ese cliente y nadie lo vuelve a tipear.</p>
+    <div class="ficha-erp"><header><b>Venta VTA-2318</b><span class="est azul">Confirmada</span></header>
+      <dl><div><dt>Cliente</dt><dd>Obra Los Tilos</dd></div><div><dt>Cemento, bolsa de 50 kg</dt><dd>120 un.</dd></div><div><dt>Total, lista mayorista</dt><dd class="fuerte">$ 1.176.000</dd></div></dl></div>
+    <div class="dicho"><q>Te lo mandé por WhatsApp, ¿no lo cargaste?</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="precios"><div class="col">
+    <h2>Subió el proveedor. Tus precios también</h2>
+    <p>Elegís los productos, aplicás el porcentaje y ves cada precio nuevo antes de confirmar. Mayorista, minorista y distribuidor tienen su propia lista.</p>
+    <div class="ficha-erp"><header><b>Broca widia 8 mm</b><span class="est ambar">+ 8 %</span></header>
+      <dl><div><dt>Minorista</dt><dd>$ 4.200 → $ 4.536</dd></div><div><dt>Mayorista</dt><dd>$ 3.600 → $ 3.888</dd></div><div><dt>Distribuidor</dt><dd>$ 3.200 → $ 3.456</dd></div></dl></div>
+    <div class="dicho"><q>Lo vendimos con el precio de la semana pasada.</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="stock"><div class="col">
+    <h2>El stock que ves es el que hay</h2>
+    <p>Existencias por depósito, lotes y recuentos. Cuando algo baja del mínimo, el sistema te dice cuánto reponer.</p>
+    <div class="ficha-erp"><header><b>Cemento, bolsa de 50 kg</b><span class="est ambar">Bajo mínimo</span></header>
+      <dl><div><dt>Depósito central</dt><dd>281 un.</dd></div><div><dt>Mínimo</dt><dd>320 un.</dd></div><div><dt>Reposición sugerida</dt><dd class="fuerte">39 un.</dd></div></dl></div>
+    <div class="dicho"><q>El sistema dice que hay. En el estante no hay.</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="entregas"><div class="col">
+    <h2>Vendido hoy, entregado en partes</h2>
+    <p>Cada salida lleva su remito y descuenta de lo pendiente. Si va en tu camión, armás el reparto por zona y el chofer lo ve en su celular.</p>
+    <div class="ficha-erp"><header><b>Entrega de VTA-2318</b><span class="est ambar">Parcialmente entregada</span></header>
+      <dl><div><dt>Vendido</dt><dd>120 bolsas</dd></div><div><dt>Entregado</dt><dd>80 bolsas</dd></div><div><dt>Falta entregar</dt><dd class="fuerte">40 bolsas</dd></div></dl></div>
+    <div class="dicho"><q>¿Cuánto le falta retirar a esta obra?</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="cobranza"><div class="col">
+    <h2>Sabés cuánto debe antes de volver a venderle</h2>
+    <p>Cada cliente tiene su cuenta corriente y su límite de crédito. Si una venta lo supera, el sistema avisa antes de confirmarla.</p>
+    <div class="ficha-erp"><header><b>Obra Los Tilos</b><span class="est verde">Al día</span></header>
+      <dl><div><dt>Límite de crédito</dt><dd>$ 3.000.000</dd></div><div><dt>Saldo</dt><dd>$ 2.140.000</dd></div><div><dt>Crédito disponible</dt><dd class="fuerte">$ 860.000</dd></div></dl></div>
+    <div class="dicho"><q>Anotámelo, después te lo pago.</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="numeros"><div class="col">
+    <h2>Y vos ves el negocio entero</h2>
+    <p>Ventas, cuentas por cobrar y costos salen de la misma operación. No hay que esperar a que alguien arme la planilla.</p>
+    <div class="ficha-erp"><header><b>Desempeño comercial</b><span class="est azul">1.645 ventas</span></header>
+      <dl><div><dt>Total vendido</dt><dd class="fuerte">$ 32.896.345,90</dd></div><div><dt>Ticket promedio</dt><dd>$ 19.997,78</dd></div><div><dt>Clientes compradores</dt><dd>80</dd></div></dl></div>
+    <div class="dicho"><q>Eso te lo digo a fin de mes.</q><button type="button" class="traba"></button></div>
+    <p class="chico">Todos los datos del recorrido son de ejemplo.</p>
+  </div></section>
+
+  </div>
+</div>
+
+<div class="camino" id="camino">
+<section class="rubros" id="rubros" aria-labelledby="t-rubros">
+  <div class="ancho">
+    <h2 id="t-rubros">Un martes cualquiera en <span id="lugar">tu mayorista</span></h2>
+    
+<div class="llave"><span>Hoy</span><button type="button" id="llave" role="switch" aria-checked="false" aria-label="Ver el día con Deploy Data"><i></i></button><span>Con Deploy Data</span></div>
+<!--caso:mayorista--><div class="casos" id="caso-mayorista" data-casos="mayorista" data-lugar="tu mayorista"><h3 class="oculto">Mayorista o distribuidora</h3><ol class="dia"><li class="escena"><time>8:20</time><p class="dice"><b>Un revendedor</b><q>Te mandé el pedido anoche por audio.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Te mandé el pedido anoche por audio. Ver cómo queda en el sistema"><span class="cara hoy chat"><i>Audio, 1:47</i><i>Audio, 0:32</i><i>¿Lo cargaste?</i></span><span class="cara erp"><span class="tope"><b>Venta VTA-2318</b><u>Confirmada</u></span><span><em>Cliente</em><strong>Revendedor Sur</strong></span><span><em>Artículos</em><strong>14</strong></span><span><em>Total</em><strong>$ 1.176.000</strong></span></span></button>
+<div class="sale"><p class="antes">Alguien escucha los audios y los pasa a mano. A veces se saltea uno.</p><p class="ahora">El pedido se carga una vez y depósito ya lo ve. El comprobante sale por WhatsApp.</p></div><button type="button" class="pasa" data-pasa="pedidos" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>10:00</time><p class="dice"><b>El vendedor</b><q>¿A este qué precio le hago?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿A este qué precio le hago? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Sur: 10&nbsp;% menos</i><i>Oeste: ¿15?</i><i>Norte: el de siempre</i></span><span class="cara erp"><span class="tope"><b>Revendedor Sur</b><u>Distribuidor</u></span><span><em>Minorista</em><strong>$ 4.200</strong></span><span><em>Mayorista</em><strong>$ 3.600</strong></span><span><em>Su precio</em><strong>$ 3.200</strong></span></span></button>
+<div class="sale"><p class="antes">El descuento de cada uno está en la cabeza del vendedor.</p><p class="ahora">Cada cliente compra con la lista que le asignaste. Nadie calcula de memoria.</p></div><button type="button" class="pasa" data-pasa="precios" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>13:30</time><p class="dice"><b>Depósito</b><q>Faltaron 6 cajas, pero ya está facturado.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Faltaron 6 cajas, pero ya está facturado. Ver cómo queda en el sistema"><span class="cara hoy chat"><i>Salió incompleto</i><i>¿Quién le avisa?</i><i>Visto 13:42</i></span><span class="cara erp"><span class="tope"><b>Entrega de VTA-2318</b><u>Parcial</u></span><span><em>Vendido</em><strong>20 cajas</strong></span><span><em>Entregado</em><strong>14</strong></span><span><em>Falta entregar</em><strong>6</strong></span></span></button>
+<div class="sale"><p class="antes">El faltante se descubre cuando el cliente llama a reclamar.</p><p class="ahora">Entregás una parte y el resto queda pendiente, a la vista de ventas y de depósito.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>18:00</time><p class="dice"><b>Administración</b><q>Debe tres facturas y volvió a comprar.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Debe tres facturas y volvió a comprar. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Factura del 4</i><i>Factura del 11</i><i>¿la del 18 la pagó?</i></span><span class="cara erp"><span class="tope"><b>Límite superado</b><u>Aviso</u></span><span><em>Límite</em><strong>$ 2.500.000</strong></span><span><em>Saldo</em><strong>$ 2.310.000</strong></span><span><em>Esta venta</em><strong>$ 420.000</strong></span></span></button>
+<div class="sale"><p class="antes">La deuda se revisa después de entregar, cuando ya es tarde.</p><p class="ahora">Si la venta supera su límite de crédito, el sistema avisa antes de confirmarla.</p></div><button type="button" class="pasa" data-pasa="cobranza" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:mayorista-->
+  </div>
+</section>
+
+<section class="pantallas" id="pantallas" aria-labelledby="t-pantallas">
+  <div class="ancho cab"><h2 id="t-pantallas">Miralo trabajar</h2><p>Una venta de punta a punta, en cuatro pasos.</p></div>
+  <div class="ancho escenario" id="escenario">
+    <div class="marco"><div class="vidrio" id="vidrio"></div></div>
+    <div class="mando"><button type="button" id="atras" aria-label="Paso anterior"></button><button type="button" id="play" aria-label="Pausar"></button><button type="button" id="adelante" aria-label="Paso siguiente"></button>
+      <div class="riel"><div class="barra-video"><i></i><span class="caja"></span><input type="range" id="tiempo" min="0" max="400" step="1" value="0" aria-label="Momento del video"></div><ol id="pasos-video"></ol></div></div>
+  </div>
+</section>
+
+<section class="modulos" id="modulos" aria-labelledby="t-modulos">
+  <div class="ancho">
+    <div class="cab2"><div><h2 id="t-modulos">Buscá lo que hoy resolvés en una planilla</h2><p class="ayuda">87 funciones en 9 áreas. Empezás por las que necesitás.</p></div>
+    <label class="buscar"><span class="oculto">Buscar una función del ERP</span><input id="buscar" type="search" autocomplete="off" placeholder="Fiado, me deben, subir precios…"></label></div>
+    <div id="cuenta" role="status"></div>
+    <div id="indice"><div class="area"><h3>Ventas</h3><ul><li>Facturación</li><li>Cotizaciones</li><li>Pedidos</li><li>Entregas pendientes</li><li>Borradores de ventas</li><li>Clientes</li><li>Vendedores</li><li>Lista de precios</li><li>Actualización masiva de precios</li><li>Etiquetas de góndola y carteles</li><li>Promociones</li><li>Cobranzas</li><li>Recibos</li></ul></div>
+<div class="area"><h3>Compras</h3><ul><li>Solicitudes de compra</li><li>Órdenes de compra</li><li>Recepción de mercadería</li><li>Control de calidad</li><li>Proveedores</li><li>Cuentas de proveedores</li><li>Órdenes de pago</li><li>Evaluación de proveedores</li><li>Facturas de compra</li><li>Devoluciones</li><li>Gastos</li></ul></div>
+<div class="area"><h3>Producción e inventarios</h3><ul><li>Recetas de elaboración</li><li>Órdenes de producción</li><li>Insumos</li><li>Productos</li><li>Unidades de medida</li><li>Gestión de costos</li><li>Consulta de stock</li><li>Stock mínimo y reposición</li><li>Recuentos de inventario</li><li>Lotes y vencimientos</li><li>Transferencias entre depósitos</li><li>Ajustes de stock</li><li>Depósitos</li></ul></div>
+<div class="area"><h3>Logística</h3><ul><li>Viajes</li><li>Mis viajes</li><li>Servicios de flete</li><li>Balanzas</li><li>Logística y reparto</li><li>Mis repartos</li><li>Cobranzas en ruta</li><li>Transportistas</li></ul></div>
+<div class="area"><h3>Flota</h3><ul><li>Vehículos</li><li>Choferes y repartidores</li><li>Documentación y vencimientos</li><li>Cargas de combustible</li><li>Rendimiento y comparativos</li><li>Alertas de combustible</li><li>Planes de mantenimiento</li><li>Historial de mantenimiento</li><li>Neumáticos</li><li>Costos y rentabilidad</li></ul></div>
+<div class="area"><h3>Finanzas</h3><ul><li>Panel financiero</li><li>Caja</li><li>Bancos</li><li>Billeteras</li><li>Tarjetas</li><li>Cheques</li><li>Transferencias propias</li><li>Conciliación</li><li>Cuenta corriente de clientes</li><li>Límite de crédito</li><li>Vencimientos</li><li>Saldos de proveedores</li></ul></div>
+<div class="area"><h3>Impuestos</h3><ul><li>Impuestos y alícuotas</li><li>Percepciones y retenciones</li><li>Libro de IVA ventas</li><li>Libro de IVA compras</li><li>Comprobantes fiscales</li><li>Exportar información fiscal</li></ul></div>
+<div class="area"><h3>Reportes</h3><ul><li>Inteligencia empresarial</li><li>Ventas por período</li><li>Clientes</li><li>Productos</li><li>Inventarios</li><li>Actividad de caja</li><li>Cuentas por cobrar</li><li>Cuentas por pagar</li></ul></div>
+<div class="area"><h3>Tareas</h3><ul><li>Mis tareas</li><li>Calendario</li><li>Tareas por responsable</li><li>Reglas de tareas</li><li>Recordatorios</li><li>Plantillas</li></ul></div>
+</div>
+  </div>
+</section>
+
+<section class="retiro" id="retiro" aria-labelledby="t-retiro">
+  <div class="ancho">
+    <div><h2 id="t-retiro">Tu cliente compra por WhatsApp y retira sin hacer fila</h2>
+      <p class="pronto">Próximamente en Deploy Data</p>
+      <p>Escribe lo que necesita y recibe el precio y si hay stock. Cuando llega a tu local, el pedido está listo: paga y se lo lleva. Vos contestás menos mensajes y tenés más tiempo para quien necesita asesoramiento.</p>
+      <button type="button" class="boton claro" id="quiero-retiro" aria-pressed="false">Me interesa para mi negocio</button></div>
+    <div class="charla" id="charla" role="img" aria-label="Ejemplo: un cliente pide dos brocas y cien tarugos por WhatsApp, recibe el total y pasa a retirar a las 17.">
+      <p class="de">Hola, necesito 2 brocas widia de 8 y 100 tarugos del 8.</p>
+      <p>Hay stock. Son $ 14.272. ¿Te lo preparamos para retirar?</p>
+      <p class="de">Sí, paso a las 17.</p>
+      <div class="vale"><span class="cajita"></span><b>Listo para retirar a las 17:00</b><span>Se paga al retirar</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="paraquien" aria-labelledby="t-quien">
+  <div class="ancho"><h2 id="t-quien">Cómo se empieza</h2>
+  <ol class="pasos">
+    <li><div class="mesa"><div class="nota" id="nota-demo"></div></div><b>Demo con tu caso</b>Recorremos las pantallas de los problemas que marcaste.</li>
+    <li><div class="mesa"><ul class="hechos"><li>Depósitos</li><li>Listas de precios</li><li>Límites de crédito</li><li>Emisión fiscal</li></ul></div><b>Tu empresa en el sistema</b>Cargamos la configuración. Deploy Data habilita la emisión fiscal.</li>
+    <li><div class="mesa"><div class="excel" id="excel"><span>Cemento 50 kg<em>9.800</em></span><span class="error">Broca widia 8<em>sin precio</em></span><span>Hierro del 8<em>11.500</em></span><span>Cal 25 kg<em>6.200</em></span></div></div><b>Tus datos adentro</b>Importás productos y clientes desde Excel. Las filas con error se separan antes de confirmar.</li>
+    <li><div class="mesa roles"><div class="chips" id="roles" role="group" aria-label="Ver qué usa cada persona"></div><p id="ve" aria-live="polite"></p></div><b>Tu equipo trabajando</b>Vos decidís qué ve cada uno. Tocá un puesto para ver un ejemplo.</li>
+  </ol></div>
+</section>
+
+<section class="preguntas" id="preguntas" aria-labelledby="t-preg">
+  <div class="ancho dos"><div><h2 id="t-preg">Lo que se pregunta antes de cambiar de sistema</h2></div>
+  <div>
+    <details open><summary>¿Cuánto cuesta?</summary><p>Depende de los módulos que uses y de cuántas personas entren al sistema. Por eso primero vemos tu operación y después te pasamos el presupuesto.</p></details>
+    <details><summary>¿Cómo sé si un ERP es para mi empresa?</summary><p>Te conviene si manejás stock, vendés en cuenta corriente, entregás en partes o hacés repartos, y hoy cada cosa está en una planilla distinta. Si solo necesitás emitir facturas, alcanza con un facturador y te va a salir más barato.</p></details>
+    <details><summary>¿Emite factura electrónica de ARCA?</summary><p>Sí. Emite facturas A, B y C, notas de crédito y de débito, con su CAE. Deploy Data habilita la emisión fiscal durante la configuración inicial.</p></details>
+    <details><summary>¿Cómo actualizo precios cuando cambia el proveedor?</summary><p>Elegís los productos y las listas, aplicás un porcentaje o un importe y definís el redondeo. El sistema te muestra el precio actual y el nuevo de cada producto antes de confirmar.</p></details>
+    <details><summary>¿Sirve si vendo hoy y entrego en varias veces?</summary><p>Sí. Registrás entregas parciales con su remito y la venta muestra las cantidades pendientes hasta completarse.</p></details>
+    <details><summary>¿Mis clientes van a poder comprar por WhatsApp?</summary><p>Próximamente. Hoy tu vendedor carga el pedido, y las facturas y los remitos se envían por WhatsApp desde el sistema. Si te interesa la compra con retiro, marcalo y lo hablamos en la demo.</p></details>
+    <details><summary>¿Tengo que usar todos los módulos?</summary><p>No. El acceso se define por usuario: quien está en el mostrador ve ventas, quien está en el depósito ve depósito.</p></details>
+    <details><summary>¿Puedo traer mis datos?</summary><p>Sí. El ERP importa productos y clientes desde Excel, con una plantilla. Antes de confirmar te muestra cuántas filas son válidas y cuáles tienen errores.</p></details>
+    <details><summary>¿Los choferes lo usan desde el celular?</summary><p>Sí. Tienen sus propias pantallas: Mis viajes, Mis repartos y la cobranza en ruta.</p></details>
+    <details><summary>¿Quién puede ver los costos y los saldos?</summary><p>Quien vos decidas. Los permisos se asignan por función y por depósito, y las cuentas pueden usar verificación en dos pasos.</p></details>
+  </div></div>
+</section>
+
+<section class="demo" id="demo" aria-labelledby="t-demo">
+  <div class="ancho despacho">
+    <div class="ventana" id="ventana" role="group" aria-label="Muestra del sistema para probar"></div>
+    <div class="turno">
+      <h2 id="t-demo">Pedí una demo con tu negocio adentro</h2>
+      <p class="facil" id="facil">Subí un precio o registrá una entrega en esta muestra. En la demo hacés lo mismo con el sistema completo y los problemas de tu rubro, el día que elijas.</p>
+      <div id="resumen"></div>
+      <div id="paso"></div>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+
+<footer class="pie"><div class="ancho"><a class="marca" href="#inicio"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Deploy Data</a>
+<p>El ERP que conecta ventas, stock, entregas y finanzas.</p><nav aria-label="Pie"><a href="#recorrido">Cómo funciona</a><a href="#modulos">Módulos</a><a href="#preguntas">Preguntas</a><a href="privacidad.html">Privacidad</a></nav><nav class="otros" aria-label="Rubros"><a href="corralones">Corralón</a><a href="ferreterias">Ferretería</a><a href="distribuidoras-de-alimentos">Alimentos y bebidas</a><a href="logistica">Logística</a><a href="electricidad">Electricidad e iluminación</a><a href="repuestos">Repuestos y autopartes</a><a href="pinturerias">Pinturería</a><a href="agro">Insumos para el campo</a><a href="madereras">Maderera</a><a href="metalurgicas">Metalúrgica</a><a href="fabricas-de-alimentos">Fábrica de alimentos</a></nav></div></footer>
+
+<div class="barra" id="barra" hidden><span class="cajita" aria-hidden="true"></span><p id="barra-texto"></p><a class="boton claro" href="#demo" id="barra-boton">Terminar</a></div>
+<div class="aviso" id="aviso" hidden>Vista previa: este formulario todavía no envía datos.</div>
+<noscript><p class="nojs">Para pedir la demo necesitás activar JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

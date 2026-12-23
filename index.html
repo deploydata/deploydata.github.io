@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERP para ventas, stock, entregas y finanzas | Deploy Data</title>
+<meta name="description" content="Cargás una venta y se actualizan stock, entregas, cobranzas y números. ERP argentino con factura electrónica de ARCA. Pedí una demo.">
+<!--sitio-->
+<link rel="canonical" href="https://deploydata.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://deploydata.github.io/">
+<meta property="og:title" content="Cargás una venta. El resto se actualiza solo">
+<meta property="og:description" content="Cargás una venta y se actualizan stock, entregas, cobranzas y números. ERP argentino con factura electrónica de ARCA.">
+<meta property="og:image" content="https://deploydata.github.io/img/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://deploydata.github.io/#org","name":"Deploy Data","url":"https://deploydata.github.io/"},{"@type":"SoftwareApplication","name":"Deploy Data ERP","applicationCategory":"BusinessApplication","operatingSystem":"Web","inLanguage":"es-AR","areaServed":"AR","publisher":{"@id":"https://deploydata.github.io/#org"},"description":"ERP web argentino para comercios, distribuidoras, fábricas y empresas de logística: ventas, precios, stock, entregas, reparto, flota, cobranzas, finanzas e impuestos."}]}</script>
+<!--/sitio-->
+<meta name="theme-color" content="#3452ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%233452ef'/%3E%3Cg fill='%23fff'%3E%3Crect x='8' y='18' width='4' height='8' rx='2'/%3E%3Crect x='15' y='12' width='4' height='14' rx='2'/%3E%3Crect x='22' y='15' width='4' height='11' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="nav" id="nav">
+  <a class="marca" href="#inicio" aria-label="Deploy Data, inicio"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Deploy Data</a>
+  <nav aria-label="Principal"><a href="#recorrido">Cómo funciona</a><a href="#rubros">Tu rubro</a><a href="#pantallas">Miralo trabajar</a><a href="#modulos">Módulos</a><a href="#preguntas">Preguntas</a></nav>
+  <a class="boton" href="#demo">Pedir una demo</a>
+</header>
+
+<main id="contenido">
+<div class="mundo" id="mundo">
+  <div class="tela" aria-hidden="true"><div class="lienzo"><canvas id="escena3d"></canvas></div></div>
+
+  <section class="hero" id="inicio" data-parada>
+    <div class="col">
+      <h1>Cargás una venta. El resto se actualiza solo</h1>
+      <p class="bajada" id="bajada">Stock, entregas, cobranzas y números en un solo ERP. Nadie vuelve a pasar los mismos datos de una planilla a otra.</p>
+      <fieldset class="arranque">
+        <legend>¿Qué negocio tenés?</legend>
+        <div class="chips" data-grupo="rubro"></div>
+      </fieldset>
+      <p class="chico" id="pista">Tocá una opción y seguí el pedido. O <a href="#demo">pedí la demo ahora</a>.</p>
+    </div>
+  </section>
+
+  <div id="recorrido">
+  <section class="parada" data-parada data-traba="pedidos"><div class="col">
+    <h2>El pedido entra una sola vez</h2>
+    <p>Llega por mostrador, por teléfono o por WhatsApp. Tu vendedor lo carga con la lista de ese cliente y nadie lo vuelve a tipear.</p>
+    <div class="ficha-erp"><header><b>Venta VTA-2318</b><span class="est azul">Confirmada</span></header>
+      <dl><div><dt>Cliente</dt><dd>Obra Los Tilos</dd></div><div><dt>Cemento, bolsa de 50 kg</dt><dd>120 un.</dd></div><div><dt>Total, lista mayorista</dt><dd class="fuerte">$ 1.176.000</dd></div></dl></div>
+    <div class="dicho"><q>Te lo mandé por WhatsApp, ¿no lo cargaste?</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="precios"><div class="col">
+    <h2>Subió el proveedor. Tus precios también</h2>
+    <p>Elegís los productos, aplicás el porcentaje y ves cada precio nuevo antes de confirmar. Mayorista, minorista y distribuidor tienen su propia lista.</p>
+    <div class="ficha-erp"><header><b>Broca widia 8 mm</b><span class="est ambar">+ 8 %</span></header>
+      <dl><div><dt>Minorista</dt><dd>$ 4.200 → $ 4.536</dd></div><div><dt>Mayorista</dt><dd>$ 3.600 → $ 3.888</dd></div><div><dt>Distribuidor</dt><dd>$ 3.200 → $ 3.456</dd></div></dl></div>
+    <div class="dicho"><q>Lo vendimos con el precio de la semana pasada.</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="stock"><div class="col">
+    <h2>El stock que ves es el que hay</h2>
+    <p>Existencias por depósito, lotes y recuentos. Cuando algo baja del mínimo, el sistema te dice cuánto reponer.</p>
+    <div class="ficha-erp"><header><b>Cemento, bolsa de 50 kg</b><span class="est ambar">Bajo mínimo</span></header>
+      <dl><div><dt>Depósito central</dt><dd>281 un.</dd></div><div><dt>Mínimo</dt><dd>320 un.</dd></div><div><dt>Reposición sugerida</dt><dd class="fuerte">39 un.</dd></div></dl></div>
+    <div class="dicho"><q>El sistema dice que hay. En el estante no hay.</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="entregas"><div class="col">
+    <h2>Vendido hoy, entregado en partes</h2>
+    <p>Cada salida lleva su remito y descuenta de lo pendiente. Si va en tu camión, armás el reparto por zona y el chofer lo ve en su celular.</p>
+    <div class="ficha-erp"><header><b>Entrega de VTA-2318</b><span class="est ambar">Parcialmente entregada</span></header>
+      <dl><div><dt>Vendido</dt><dd>120 bolsas</dd></div><div><dt>Entregado</dt><dd>80 bolsas</dd></div><div><dt>Falta entregar</dt><dd class="fuerte">40 bolsas</dd></div></dl></div>
+    <div class="dicho"><q>¿Cuánto le falta retirar a esta obra?</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="cobranza"><div class="col">
+    <h2>Sabés cuánto debe antes de volver a venderle</h2>
+    <p>Cada cliente tiene su cuenta corriente y su límite de crédito. Si una venta lo supera, el sistema avisa antes de confirmarla.</p>
+    <div class="ficha-erp"><header><b>Obra Los Tilos</b><span class="est verde">Al día</span></header>
+      <dl><div><dt>Límite de crédito</dt><dd>$ 3.000.000</dd></div><div><dt>Saldo</dt><dd>$ 2.140.000</dd></div><div><dt>Crédito disponible</dt><dd class="fuerte">$ 860.000</dd></div></dl></div>
+    <div class="dicho"><q>Anotámelo, después te lo pago.</q><button type="button" class="traba"></button></div>
+  </div></section>
+
+  <section class="parada" data-parada data-traba="numeros"><div class="col">
+    <h2>Y vos ves el negocio entero</h2>
+    <p>Ventas, cuentas por cobrar y costos salen de la misma operación. No hay que esperar a que alguien arme la planilla.</p>
+    <div class="ficha-erp"><header><b>Desempeño comercial</b><span class="est azul">1.645 ventas</span></header>
+      <dl><div><dt>Total vendido</dt><dd class="fuerte">$ 32.896.345,90</dd></div><div><dt>Ticket promedio</dt><dd>$ 19.997,78</dd></div><div><dt>Clientes compradores</dt><dd>80</dd></div></dl></div>
+    <div class="dicho"><q>Eso te lo digo a fin de mes.</q><button type="button" class="traba"></button></div>
+    <p class="chico">Todos los datos del recorrido son de ejemplo.</p>
+  </div></section>
+
+  </div>
+</div>
+
+<div class="camino" id="camino">
+<section class="rubros" id="rubros" aria-labelledby="t-rubros">
+  <div class="ancho">
+    <h2 id="t-rubros">Un martes cualquiera en <span id="lugar">tu corralón</span></h2>
+    <div class="chips" id="tabs-rubro" role="group" aria-label="Elegir rubro"><button type="button" class="chip" data-tab="corralon" aria-controls="caso-corralon">Corralón</button><button type="button" class="chip" data-tab="ferreteria" aria-controls="caso-ferreteria">Ferretería</button><button type="button" class="chip" data-tab="mayorista" aria-controls="caso-mayorista">Mayorista o distribuidora</button><button type="button" class="chip" data-tab="alimentos" aria-controls="caso-alimentos">Alimentos y bebidas</button><button type="button" class="chip" data-tab="logistica" aria-controls="caso-logistica">Logística</button><button type="button" class="chip" data-tab="electricidad" aria-controls="caso-electricidad">Electricidad e iluminación</button><button type="button" class="chip" data-tab="repuestos" aria-controls="caso-repuestos">Repuestos y autopartes</button><button type="button" class="chip" data-tab="pintureria" aria-controls="caso-pintureria">Pinturería</button><button type="button" class="chip" data-tab="agro" aria-controls="caso-agro">Insumos para el campo</button><button type="button" class="chip" data-tab="maderera" aria-controls="caso-maderera">Maderera</button><button type="button" class="chip" data-tab="metalurgica" aria-controls="caso-metalurgica">Metalúrgica</button><button type="button" class="chip" data-tab="elaboradora" aria-controls="caso-elaboradora">Fábrica de alimentos</button></div>
+<div class="llave"><span>Hoy</span><button type="button" id="llave" role="switch" aria-checked="false" aria-label="Ver el día con Deploy Data"><i></i></button><span>Con Deploy Data</span></div>
+<!--caso:corralon--><div class="casos" id="caso-corralon" data-casos="corralon" data-lugar="tu corralón"><h3 class="oculto">Corralón</h3><ol class="dia"><li class="escena"><time>8:10</time><p class="dice"><b>El cliente</b><q>Pagué todo el mes pasado. ¿Cuánto me falta retirar?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Pagué todo el mes pasado. ¿Cuánto me falta retirar? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Los Tilos: 120 bolsas</i><i>se llevó 50</i><i>se llevó 30 (¿o 20?)</i></span><span class="cara erp"><span class="tope"><b>Entrega de VTA-2318</b><u>Parcial</u></span><span><em>Vendido</em><strong>120</strong></span><span><em>Entregado</em><strong>80</strong></span><span><em>Falta entregar</em><strong>40</strong></span></span></button>
+<div class="sale"><p class="antes">Lo retirado se anota en papeles sueltos. Si no coinciden, se discute.</p><p class="ahora">Cada salida lleva su remito. Lo pendiente queda a la vista, por cliente y depósito.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>10:30</time><p class="dice"><b>El proveedor</b><q>Desde hoy el cemento sale 8&nbsp;% más.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Desde hoy el cemento sale 8&nbsp;% más. Ver cómo queda en el sistema"><span class="cara hoy precio"><i>Cemento 50 kg</i><i>$ 9.800</i><i>lista de la semana pasada</i></span><span class="cara erp"><span class="tope"><b>Cemento 50 kg</b><u>+ 8 %</u></span><span><em>Precio actual</em><strong>$ 9.800</strong></span><span><em>Precio nuevo</em><strong>$ 10.584</strong></span><span><em>Listas</em><strong>3</strong></span></span></button>
+<div class="sale"><p class="antes">El aumento llega antes que el cambio de lista. La diferencia la ponés vos.</p><p class="ahora">Elegís los productos, aplicás el aumento y revisás cada precio antes de confirmar.</p></div><button type="button" class="pasa" data-pasa="precios" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>12:15</time><p class="dice"><b>El patio</b><q>La arena la medimos a ojo.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="La arena la medimos a ojo. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Arena: 2 paladas grandes</i><i>camión de Raúl</i><i>anotar después</i></span><span class="cara erp"><span class="tope"><b>Pesaje</b><u>Registrado</u></span><span><em>Bruto</em><strong>9.420 kg</strong></span><span><em>Tara</em><strong>4.180 kg</strong></span><span><em>Neto</em><strong>5.240 kg</strong></span></span></button>
+<div class="sale"><p class="antes">Lo que sale a ojo no coincide con lo que después falta.</p><p class="ahora">Registrás bruto, tara y neto de cada pesada en Balanzas.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>17:40</time><p class="dice"><b>El constructor</b><q>Anotámelo, a fin de mes arreglamos.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Anotámelo, a fin de mes arreglamos. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Obra Los Tilos debe</i><i>$ 1.900.000 + lo de hoy</i><i>preguntar a Marta</i></span><span class="cara erp"><span class="tope"><b>Obra Los Tilos</b><u>Al día</u></span><span><em>Límite</em><strong>$ 3.000.000</strong></span><span><em>Saldo</em><strong>$ 2.140.000</strong></span><span><em>Disponible</em><strong>$ 860.000</strong></span></span></button>
+<div class="sale"><p class="antes">Anotás el fiado, pero no sabés cuánto suma hasta que lo buscás.</p><p class="ahora">Cuenta corriente con límite de crédito. Si una venta lo supera, el sistema avisa.</p></div><button type="button" class="pasa" data-pasa="cobranza" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:corralon-->
+<!--caso:mayorista--><div class="casos" id="caso-mayorista" data-casos="mayorista" data-lugar="tu mayorista" hidden><h3 class="oculto">Mayorista o distribuidora</h3><ol class="dia"><li class="escena"><time>8:20</time><p class="dice"><b>Un revendedor</b><q>Te mandé el pedido anoche por audio.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Te mandé el pedido anoche por audio. Ver cómo queda en el sistema"><span class="cara hoy chat"><i>Audio, 1:47</i><i>Audio, 0:32</i><i>¿Lo cargaste?</i></span><span class="cara erp"><span class="tope"><b>Venta VTA-2318</b><u>Confirmada</u></span><span><em>Cliente</em><strong>Revendedor Sur</strong></span><span><em>Artículos</em><strong>14</strong></span><span><em>Total</em><strong>$ 1.176.000</strong></span></span></button>
+<div class="sale"><p class="antes">Alguien escucha los audios y los pasa a mano. A veces se saltea uno.</p><p class="ahora">El pedido se carga una vez y depósito ya lo ve. El comprobante sale por WhatsApp.</p></div><button type="button" class="pasa" data-pasa="pedidos" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>10:00</time><p class="dice"><b>El vendedor</b><q>¿A este qué precio le hago?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿A este qué precio le hago? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Sur: 10&nbsp;% menos</i><i>Oeste: ¿15?</i><i>Norte: el de siempre</i></span><span class="cara erp"><span class="tope"><b>Revendedor Sur</b><u>Distribuidor</u></span><span><em>Minorista</em><strong>$ 4.200</strong></span><span><em>Mayorista</em><strong>$ 3.600</strong></span><span><em>Su precio</em><strong>$ 3.200</strong></span></span></button>
+<div class="sale"><p class="antes">El descuento de cada uno está en la cabeza del vendedor.</p><p class="ahora">Cada cliente compra con la lista que le asignaste. Nadie calcula de memoria.</p></div><button type="button" class="pasa" data-pasa="precios" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>13:30</time><p class="dice"><b>Depósito</b><q>Faltaron 6 cajas, pero ya está facturado.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Faltaron 6 cajas, pero ya está facturado. Ver cómo queda en el sistema"><span class="cara hoy chat"><i>Salió incompleto</i><i>¿Quién le avisa?</i><i>Visto 13:42</i></span><span class="cara erp"><span class="tope"><b>Entrega de VTA-2318</b><u>Parcial</u></span><span><em>Vendido</em><strong>20 cajas</strong></span><span><em>Entregado</em><strong>14</strong></span><span><em>Falta entregar</em><strong>6</strong></span></span></button>
+<div class="sale"><p class="antes">El faltante se descubre cuando el cliente llama a reclamar.</p><p class="ahora">Entregás una parte y el resto queda pendiente, a la vista de ventas y de depósito.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>18:00</time><p class="dice"><b>Administración</b><q>Debe tres facturas y volvió a comprar.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Debe tres facturas y volvió a comprar. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Factura del 4</i><i>Factura del 11</i><i>¿la del 18 la pagó?</i></span><span class="cara erp"><span class="tope"><b>Límite superado</b><u>Aviso</u></span><span><em>Límite</em><strong>$ 2.500.000</strong></span><span><em>Saldo</em><strong>$ 2.310.000</strong></span><span><em>Esta venta</em><strong>$ 420.000</strong></span></span></button>
+<div class="sale"><p class="antes">La deuda se revisa después de entregar, cuando ya es tarde.</p><p class="ahora">Si la venta supera su límite de crédito, el sistema avisa antes de confirmarla.</p></div><button type="button" class="pasa" data-pasa="cobranza" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:mayorista-->
+<!--caso:ferreteria--><div class="casos" id="caso-ferreteria" data-casos="ferreteria" data-lugar="tu ferretería" hidden><h3 class="oculto">Ferretería</h3><ol class="dia"><li class="escena"><time>8:30</time><p class="dice"><b>El proveedor</b><q>Te mandé la lista nueva: 2.000 artículos.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Te mandé la lista nueva: 2.000 artículos. Ver cómo queda en el sistema"><span class="cara hoy precio"><i>Broca widia 8 mm</i><i>$ 4.200</i><i>etiqueta de octubre</i></span><span class="cara erp"><span class="tope"><b>Broca widia 8 mm</b><u>+ 8 %</u></span><span><em>Precio actual</em><strong>$ 4.200</strong></span><span><em>Precio nuevo</em><strong>$ 4.536</strong></span><span><em>Etiqueta</em><strong>Lista para imprimir</strong></span></span></button>
+<div class="sale"><p class="antes">Remarcar lleva días. Mientras tanto vendés con el precio anterior.</p><p class="ahora">Actualizás en lote, por porcentaje o importe, y reimprimís las etiquetas de góndola.</p></div><button type="button" class="pasa" data-pasa="precios" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>11:00</time><p class="dice"><b>Un cliente</b><q>¿Te queda alguna mecha como esta?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Te queda alguna mecha como esta? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Mecha 8: creo que hay</i><i>fijarse atrás</i><i>cajón 3 o 4</i></span><span class="cara erp"><span class="tope"><b>Broca widia 8 mm</b><u>Bajo mínimo</u></span><span><em>Hay</em><strong>6 un.</strong></span><span><em>Mínimo</em><strong>10 un.</strong></span><span><em>Reposición sugerida</em><strong>4 un.</strong></span></span></button>
+<div class="sale"><p class="antes">Hay que ir atrás a fijarse, con el cliente esperando.</p><p class="ahora">Buscás por código, descripción o lector de código de barras, y ves cuánto hay.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>12:20</time><p class="dice"><b>La fila</b><q>Hay siete personas y yo ya sé lo que quiero.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Hay siete personas y yo ya sé lo que quiero. Ver cómo queda en el sistema"><span class="cara hoy chat"><i>¿Tenés tarugos del 8?</i><i>¿Hola?</i><i>Paso más tarde</i></span><span class="cara erp"><span class="tope"><b>Venta de mostrador</b><u>Cobrada</u></span><span><em>Artículos</em><strong>3</strong></span><span><em>Medio de pago</em><strong>Transferencia</strong></span><span><em>Factura</em><strong>Emitida</strong></span></span></button>
+<div class="sale"><p class="antes">El que viene apurado mira la fila y se va a otro lado.</p><p class="ahora">Cobrás y facturás en la misma venta, y el stock se descuenta.</p></div><button type="button" class="pasa" data-pasa="pedidos" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>19:00</time><p class="dice"><b>El plomero</b><q>Anotalo en el cuaderno.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Anotalo en el cuaderno. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Beto plomero</i><i>3 codos, 1 sellador</i><i>+ lo del jueves</i></span><span class="cara erp"><span class="tope"><b>Beto, plomero</b><u>Cuenta corriente</u></span><span><em>Compras del mes</em><strong>7</strong></span><span><em>Saldo</em><strong>$ 86.400</strong></span><span><em>Vence</em><strong>30/12</strong></span></span></button>
+<div class="sale"><p class="antes">El cuaderno dice quién debe, pero no cuánto suma ni desde cuándo.</p><p class="ahora">El fiado pasa a una cuenta corriente: quién debe, cuánto y desde cuándo.</p></div><button type="button" class="pasa" data-pasa="cobranza" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:ferreteria-->
+<!--caso:logistica--><div class="casos" id="caso-logistica" data-casos="logistica" data-lugar="tu empresa de logística" hidden><h3 class="oculto">Logística</h3><ol class="dia"><li class="escena"><time>6:50</time><p class="dice"><b>El chofer</b><q>¿A dónde voy primero?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿A dónde voy primero? Ver cómo queda en el sistema"><span class="cara hoy chat"><i>Llamame</i><i>¿Salgo o espero?</i><i>3 llamadas perdidas</i></span><span class="cara erp"><span class="tope"><b>Mis repartos</b><u>En reparto</u></span><span><em>Entregas de hoy</em><strong>9</strong></span><span><em>Próxima</em><strong>Obra Los Tilos</strong></span><span><em>Lleva</em><strong>VTA-2318</strong></span></span></button>
+<div class="sale"><p class="antes">El recorrido se arma por teléfono, con el camión en marcha.</p><p class="ahora">Ve sus viajes y repartos en el celular, y registra ahí cada entrega.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>9:15</time><p class="dice"><b>Un control de ruta</b><q>Este camión tiene la VTV vencida.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Este camión tiene la VTV vencida. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>VTV camión 3: ¿marzo?</i><i>seguro: en la guantera</i><i>registro de Luis: ver</i></span><span class="cara erp"><span class="tope"><b>Camión 3</b><u>Vence pronto</u></span><span><em>VTV</em><strong>12/01</strong></span><span><em>Seguro</em><strong>28/02</strong></span><span><em>Próximo service</em><strong>4.200 km</strong></span></span></button>
+<div class="sale"><p class="antes">El vencimiento aparece en la guantera o en un control.</p><p class="ahora">Los vencimientos y services de vehículos y choferes se siguen desde el sistema.</p></div><button type="button" class="pasa" data-pasa="flota" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>14:00</time><p class="dice"><b>El cliente</b><q>Ya le pagué al chofer.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Ya le pagué al chofer. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Pagó en efectivo</i><i>¿cuánto era?</i><i>preguntar a Luis</i></span><span class="cara erp"><span class="tope"><b>Cobranza en ruta</b><u>Registrada</u></span><span><em>Cliente</em><strong>Comercio Alba</strong></span><span><em>Efectivo</em><strong>$ 184.000</strong></span><span><em>Recibo</em><strong>Emitido</strong></span></span></button>
+<div class="sale"><p class="antes">La plata viaja en un sobre y la cuenta se arma a la noche.</p><p class="ahora">El chofer registra la cobranza en ruta y entra a la cuenta del cliente.</p></div><button type="button" class="pasa" data-pasa="cobranza" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>18:30</time><p class="dice"><b>Vos</b><q>¿Este viaje dejó plata?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Este viaje dejó plata? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Gasoil: ticket mojado</i><i>peajes: ?</i><i>flete: $ 380.000</i></span><span class="cara erp"><span class="tope"><b>Viaje VJ-0092</b><u>Cerrado</u></span><span><em>Flete</em><strong>$ 380.000</strong></span><span><em>Costos</em><strong>$ 246.000</strong></span><span><em>Resultado</em><strong>$ 134.000</strong></span></span></button>
+<div class="sale"><p class="antes">Sabés cuánto cobraste. No sabés cuánto te costó.</p><p class="ahora">Costos y rentabilidad por vehículo, con fletes y combustible en el mismo lugar.</p></div><button type="button" class="pasa" data-pasa="numeros" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:logistica-->
+<!--caso:alimentos--><div class="casos" id="caso-alimentos" data-casos="alimentos" data-lugar="tu distribuidora de alimentos" hidden><h3 class="oculto">Alimentos y bebidas</h3><ol class="dia"><li class="escena"><time>6:30</time><p class="dice"><b>El depósito</b><q>¿Cuál sale primero?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Cuál sale primero? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Lácteos: heladera 2</i><i>vence el 28 (¿o 26?)</i><i>preguntar a Nico</i></span><span class="cara erp"><span class="tope"><b>Yogur x 12, lote 418</b><u>Vence pronto</u></span><span><em>Vence</em><strong>28/12</strong></span><span><em>Hay</em><strong>64 packs</strong></span><span><em>Depósito</em><strong>Cámara 1</strong></span></span></button>
+<div class="sale"><p class="antes">El vencimiento se mira caja por caja. A veces se ve tarde.</p><p class="ahora">Cada lote tiene su fecha. Ves qué vence y lo sacás primero.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>9:40</time><p class="dice"><b>Un almacén</b><q>Mandame lo de siempre.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Mandame lo de siempre. Ver cómo queda en el sistema"><span class="cara hoy chat"><i>Lo de siempre, porfa</i><i>y sumale 2 fideos</i><i>¿Lo anotaste?</i></span><span class="cara erp"><span class="tope"><b>Venta VTA-2318</b><u>Confirmada</u></span><span><em>Cliente</em><strong>Almacén Rosita</strong></span><span><em>Artículos</em><strong>18</strong></span><span><em>Total</em><strong>$ 412.000</strong></span></span></button>
+<div class="sale"><p class="antes">Alguien se acuerda qué es «lo de siempre». Si falta, no sale.</p><p class="ahora">El vendedor ve las compras anteriores y carga el pedido una vez.</p></div><button type="button" class="pasa" data-pasa="pedidos" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>13:15</time><p class="dice"><b>El repartidor</b><q>No había nadie. ¿Vuelvo mañana?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="No había nadie. ¿Vuelvo mañana? Ver cómo queda en el sistema"><span class="cara hoy chat"><i>Cerrado</i><i>¿Lo dejo al lado?</i><i>Visto 13:40</i></span><span class="cara erp"><span class="tope"><b>Reparto zona oeste</b><u>En reparto</u></span><span><em>Entregados</em><strong>11</strong></span><span><em>Pendientes</em><strong>3</strong></span><span><em>Próxima</em><strong>Almacén Rosita</strong></span></span></button>
+<div class="sale"><p class="antes">Se decide por teléfono, y en la oficina se enteran a la tarde.</p><p class="ahora">El chofer registra la entrega en su celular y lo pendiente queda a la vista.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>18:20</time><p class="dice"><b>El repartidor</b><q>Me pagaron, pero no todos.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Me pagaron, pero no todos. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Rosita: 200 mil</i><i>kiosco: la próxima</i><i>total: contar</i></span><span class="cara erp"><span class="tope"><b>Cobranzas en ruta</b><u>Registradas</u></span><span><em>Cobrado</em><strong>$ 1.284.000</strong></span><span><em>Clientes</em><strong>9</strong></span><span><em>A cuenta</em><strong>2</strong></span></span></button>
+<div class="sale"><p class="antes">La plata llega en un sobre y se arma quién pagó qué.</p><p class="ahora">Cada cobro se registra en ruta y entra en la cuenta de ese cliente.</p></div><button type="button" class="pasa" data-pasa="cobranza" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:alimentos-->
+<!--caso:electricidad--><div class="casos" id="caso-electricidad" data-casos="electricidad" data-lugar="tu casa de electricidad" hidden><h3 class="oculto">Electricidad e iluminación</h3><ol class="dia"><li class="escena"><time>8:15</time><p class="dice"><b>El electricista</b><q>Dame 37 metros del de 2,5.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Dame 37 metros del de 2,5. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Rollo empezado: 60 m</i><i>menos 37</i><i>¿quedan 23?</i></span><span class="cara erp"><span class="tope"><b>Cable 2,5 mm</b><u>Disponible</u></span><span><em>Había</em><strong>160 m</strong></span><span><em>Esta venta</em><strong>37 m</strong></span><span><em>Queda</em><strong>123 m</strong></span></span></button>
+<div class="sale"><p class="antes">Nadie sabe cuánto queda en el rollo hasta desenrollarlo.</p><p class="ahora">Vendés por metro y el stock descuenta los metros vendidos.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>10:45</time><p class="dice"><b>El proveedor</b><q>El cobre subió otra vez.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="El cobre subió otra vez. Ver cómo queda en el sistema"><span class="cara hoy precio"><i>Cable 2,5 mm, metro</i><i>$ 1.150</i><i>lista del lunes</i></span><span class="cara erp"><span class="tope"><b>Cables, 48 artículos</b><u>+ 6&nbsp;%</u></span><span><em>Precio actual</em><strong>$ 1.150</strong></span><span><em>Precio nuevo</em><strong>$ 1.219</strong></span><span><em>Listas</em><strong>3</strong></span></span></button>
+<div class="sale"><p class="antes">Se retoca de a un artículo. Mientras tanto, se vende al precio viejo.</p><p class="ahora">Aplicás el aumento a todos juntos y revisás antes de confirmar.</p></div><button type="button" class="pasa" data-pasa="precios" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>15:00</time><p class="dice"><b>Una constructora</b><q>¿Me sostenés el presupuesto?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Me sostenés el presupuesto? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Obra Belgrano</i><i>presup. del 3 (¿cuál?)</i><i>40 térmicas</i></span><span class="cara erp"><span class="tope"><b>Cotización COT-0412</b><u>Vigente</u></span><span><em>Cliente</em><strong>Obra Belgrano</strong></span><span><em>Artículos</em><strong>26</strong></span><span><em>Total</em><strong>$ 3.480.000</strong></span></span></button>
+<div class="sale"><p class="antes">Hay tres versiones del presupuesto y ninguna dice cuál vale.</p><p class="ahora">La cotización queda guardada y después pasa a venta sin cargarla de nuevo.</p></div><button type="button" class="pasa" data-pasa="pedidos" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>18:30</time><p class="dice"><b>El electricista</b><q>Cargalo a mi cuenta.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Cargalo a mi cuenta. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Dani electricista</i><i>2 rollos + llaves</i><i>¿pagó noviembre?</i></span><span class="cara erp"><span class="tope"><b>Daniel, electricista</b><u>Cuenta corriente</u></span><span><em>Compras del mes</em><strong>12</strong></span><span><em>Saldo</em><strong>$ 318.000</strong></span><span><em>Vence</em><strong>30/12</strong></span></span></button>
+<div class="sale"><p class="antes">La cuenta vive en un cuaderno que solo entiende una persona.</p><p class="ahora">Ves cuánto debe y desde cuándo antes de volver a venderle.</p></div><button type="button" class="pasa" data-pasa="cobranza" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:electricidad-->
+<!--caso:repuestos--><div class="casos" id="caso-repuestos" data-casos="repuestos" data-lugar="tu casa de repuestos" hidden><h3 class="oculto">Repuestos y autopartes</h3><ol class="dia"><li class="escena"><time>8:40</time><p class="dice"><b>El mecánico</b><q>Tengo el auto en el elevador. ¿Lo tenés?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Tengo el auto en el elevador. ¿Lo tenés? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Bomba de agua: atrás</i><i>estante 4 (¿o 6?)</i><i>llamar al otro local</i></span><span class="cara erp"><span class="tope"><b>Bomba de agua</b><u>Disponible</u></span><span><em>Local centro</em><strong>0</strong></span><span><em>Depósito</em><strong>3</strong></span><span><em>Local norte</em><strong>1</strong></span></span></button>
+<div class="sale"><p class="antes">Lo buscan en el estante mientras el mecánico espera al teléfono.</p><p class="ahora">Buscás por código o descripción y ves en qué depósito está.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>11:20</time><p class="dice"><b>El proveedor</b><q>Va la lista nueva: 6.000 artículos.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Va la lista nueva: 6.000 artículos. Ver cómo queda en el sistema"><span class="cara hoy precio"><i>Pastillas de freno</i><i>$ 38.500</i><i>etiqueta vieja</i></span><span class="cara erp"><span class="tope"><b>Frenos, 312 artículos</b><u>+ 7&nbsp;%</u></span><span><em>Precio actual</em><strong>$ 38.500</strong></span><span><em>Precio nuevo</em><strong>$ 41.195</strong></span><span><em>Etiqueta</em><strong>Lista para imprimir</strong></span></span></button>
+<div class="sale"><p class="antes">Pasar la lista lleva días. El que llega primero compra al precio viejo.</p><p class="ahora">Actualizás por porcentaje o importe, y reimprimís las etiquetas.</p></div><button type="button" class="pasa" data-pasa="precios" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>14:10</time><p class="dice"><b>El mecánico</b><q>Esta no era. Te la devuelvo.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Esta no era. Te la devuelvo. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Devuelve 1 bomba</i><i>¿boleta?</i><i>cambio o plata</i></span><span class="cara erp"><span class="tope"><b>Devolución de VTA-2318</b><u>Registrada</u></span><span><em>Artículo</em><strong>Bomba de agua</strong></span><span><em>Vuelve al stock</em><strong>1</strong></span><span><em>Nota de crédito</em><strong>Emitida</strong></span></span></button>
+<div class="sale"><p class="antes">La pieza vuelve al mostrador y nadie la suma al stock.</p><p class="ahora">La devolución suma el stock y emite la nota de crédito.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>19:00</time><p class="dice"><b>El taller</b><q>Te pago el viernes, como siempre.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Te pago el viernes, como siempre. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Taller Ruta 8</i><i>viernes: 240 mil</i><i>¿de qué viernes?</i></span><span class="cara erp"><span class="tope"><b>Taller Ruta 8</b><u>Al día</u></span><span><em>Límite</em><strong>$ 1.500.000</strong></span><span><em>Saldo</em><strong>$ 640.000</strong></span><span><em>Disponible</em><strong>$ 860.000</strong></span></span></button>
+<div class="sale"><p class="antes">Cada taller paga distinto y todo depende de la memoria.</p><p class="ahora">Cada taller tiene su cuenta y su límite. El sistema avisa si lo supera.</p></div><button type="button" class="pasa" data-pasa="cobranza" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:repuestos-->
+<!--caso:pintureria--><div class="casos" id="caso-pintureria" data-casos="pintureria" data-lugar="tu pinturería" hidden><h3 class="oculto">Pinturería</h3><ol class="dia"><li class="escena"><time>9:00</time><p class="dice"><b>El pintor</b><q>Necesito 60 litros para hoy.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Necesito 60 litros para hoy. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Látex 20 l: 2 (creo)</i><i>en baldes de 10: ver</i><i>fijarse en el fondo</i></span><span class="cara erp"><span class="tope"><b>Látex interior 20 l</b><u>Disponible</u></span><span><em>Local</em><strong>2</strong></span><span><em>Depósito</em><strong>9</strong></span><span><em>Mínimo</em><strong>6</strong></span></span></button>
+<div class="sale"><p class="antes">Se promete y después se busca. A veces no está.</p><p class="ahora">Ves el stock del local y del depósito antes de prometerlo.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>11:30</time><p class="dice"><b>La fábrica</b><q>Desde el lunes, 9&nbsp;% más.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Desde el lunes, 9&nbsp;% más. Ver cómo queda en el sistema"><span class="cara hoy precio"><i>Látex interior 20 l</i><i>$ 84.000</i><i>cartel de noviembre</i></span><span class="cara erp"><span class="tope"><b>Látex, 64 artículos</b><u>+ 9&nbsp;%</u></span><span><em>Precio actual</em><strong>$ 84.000</strong></span><span><em>Precio nuevo</em><strong>$ 91.560</strong></span><span><em>Cartel</em><strong>Listo para imprimir</strong></span></span></button>
+<div class="sale"><p class="antes">El precio del sistema, el del cartel y el del estante no coinciden.</p><p class="ahora">Cambiás todos juntos e imprimís los carteles nuevos.</p></div><button type="button" class="pasa" data-pasa="precios" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>16:00</time><p class="dice"><b>Una obra</b><q>Mandame la mitad ahora y el resto el lunes.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Mandame la mitad ahora y el resto el lunes. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Obra Rivera: 30 baldes</i><i>van 15</i><i>lunes: acordarse</i></span><span class="cara erp"><span class="tope"><b>Entrega de VTA-2318</b><u>Parcial</u></span><span><em>Vendido</em><strong>30 baldes</strong></span><span><em>Entregado</em><strong>15</strong></span><span><em>Falta entregar</em><strong>15</strong></span></span></button>
+<div class="sale"><p class="antes">El resto queda anotado en un papel pegado al monitor.</p><p class="ahora">Cada entrega lleva su remito y el sistema recuerda lo que falta.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>19:15</time><p class="dice"><b>Vos</b><q>¿Qué línea me deja más?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Qué línea me deja más? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Látex: se vende mucho</i><i>sintético: ¿conviene?</i><i>ver con el contador</i></span><span class="cara erp"><span class="tope"><b>Ventas por producto</b><u>Este mes</u></span><span><em>Látex interior</em><strong>$ 8.240.000</strong></span><span><em>Esmalte</em><strong>$ 3.110.000</strong></span><span><em>Impermeabilizante</em><strong>$ 2.870.000</strong></span></span></button>
+<div class="sale"><p class="antes">Sabés qué se vende. No sabés qué te deja.</p><p class="ahora">Ves ventas y costos por producto cuando lo necesitás.</p></div><button type="button" class="pasa" data-pasa="numeros" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:pintureria-->
+<!--caso:agro--><div class="casos" id="caso-agro" data-casos="agro" data-lugar="tu agronomía" hidden><h3 class="oculto">Insumos para el campo</h3><ol class="dia"><li class="escena"><time>7:00</time><p class="dice"><b>Un productor</b><q>¿Me guardaste las 80 bolsas?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Me guardaste las 80 bolsas? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Don Raúl: 80 maíz</i><i>se llevó 30</i><i>semilla: ¿la pagó?</i></span><span class="cara erp"><span class="tope"><b>Entrega de VTA-2318</b><u>Parcial</u></span><span><em>Vendido</em><strong>80 bolsas</strong></span><span><em>Entregado</em><strong>30</strong></span><span><em>Falta entregar</em><strong>50</strong></span></span></button>
+<div class="sale"><p class="antes">Lo comprado y lo retirado están en libretas distintas.</p><p class="ahora">Ves qué compró, qué retiró y qué le falta llevar.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>10:20</time><p class="dice"><b>La balanza</b><q>Entró un camión y otro espera.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Entró un camión y otro espera. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Bruto 28.400</i><i>tara: la de siempre</i><i>pasar en limpio</i></span><span class="cara erp"><span class="tope"><b>Pesaje</b><u>Registrado</u></span><span><em>Bruto</em><strong>28.400 kg</strong></span><span><em>Tara</em><strong>11.260 kg</strong></span><span><em>Neto</em><strong>17.140 kg</strong></span></span></button>
+<div class="sale"><p class="antes">El peso se anota en un papel y se pasa a la noche.</p><p class="ahora">Registrás bruto, tara y neto en el momento.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>15:30</time><p class="dice"><b>El depósito</b><q>Este bidón, ¿hasta cuándo sirve?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Este bidón, ¿hasta cuándo sirve? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Lote: borroso</i><i>vence en marzo (¿?)</i><i>ponerlo adelante</i></span><span class="cara erp"><span class="tope"><b>Bidón 20 l, lote 77</b><u>Vence pronto</u></span><span><em>Vence</em><strong>15/03</strong></span><span><em>Hay</em><strong>14</strong></span><span><em>Depósito</em><strong>Galpón 2</strong></span></span></button>
+<div class="sale"><p class="antes">El vencimiento se descubre cuando el cliente ya está en el mostrador.</p><p class="ahora">Cada lote tiene su fecha y ves cuáles están por vencer.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>18:00</time><p class="dice"><b>Un productor</b><q>Te pago con un cheque a la cosecha.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Te pago con un cheque a la cosecha. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Raúl: cheque</i><i>¿para abril?</i><i>no perder</i></span><span class="cara erp"><span class="tope"><b>Cheque recibido</b><u>En cartera</u></span><span><em>Importe</em><strong>$ 4.800.000</strong></span><span><em>Se cobra</em><strong>15/04</strong></span><span><em>Cliente</em><strong>Raúl, productor</strong></span></span></button>
+<div class="sale"><p class="antes">Los cheques están en un cajón y las fechas, en la cabeza de alguien.</p><p class="ahora">Cada cheque queda registrado con su fecha y su cliente.</p></div><button type="button" class="pasa" data-pasa="cobranza" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:agro-->
+<!--caso:maderera--><div class="casos" id="caso-maderera" data-casos="maderera" data-lugar="tu maderera" hidden><h3 class="oculto">Maderera</h3><ol class="dia"><li class="escena"><time>8:00</time><p class="dice"><b>El carpintero</b><q>Quiero 22 tirantes, de los derechos.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Quiero 22 tirantes, de los derechos. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Tirantes 3x3: pila 2</i><i>quedan unos 50</i><i>contar bien</i></span><span class="cara erp"><span class="tope"><b>Tirante 3 x 3</b><u>Disponible</u></span><span><em>Hay</em><strong>54</strong></span><span><em>Esta venta</em><strong>22</strong></span><span><em>Queda</em><strong>32</strong></span></span></button>
+<div class="sale"><p class="antes">La pila se cuenta a ojo. El sistema dice otra cosa.</p><p class="ahora">El stock baja con cada venta y los recuentos corrigen la diferencia.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>11:00</time><p class="dice"><b>Un cliente</b><q>¿Me pasás precio por todo el deck?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Me pasás precio por todo el deck? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Deck 4 x 6</i><i>tablas: calcular</i><i>flete aparte</i></span><span class="cara erp"><span class="tope"><b>Cotización COT-0412</b><u>Vigente</u></span><span><em>Artículos</em><strong>9</strong></span><span><em>Flete</em><strong>$ 65.000</strong></span><span><em>Total</em><strong>$ 1.930.000</strong></span></span></button>
+<div class="sale"><p class="antes">Se calcula en un papel. Si vuelve en una semana, se calcula otra vez.</p><p class="ahora">Guardás la cotización y la pasás a venta cuando te dice que sí.</p></div><button type="button" class="pasa" data-pasa="pedidos" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>14:30</time><p class="dice"><b>El taller</b><q>¿Qué corto primero?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Qué corto primero? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Mesa de Sosa: urgente</i><i>estantes: ayer</i><i>¿hay placas?</i></span><span class="cara erp"><span class="tope"><b>Orden de producción</b><u>En proceso</u></span><span><em>Producto</em><strong>Estante a medida</strong></span><span><em>Cantidad</em><strong>12</strong></span><span><em>Insumos</em><strong>Reservados</strong></span></span></button>
+<div class="sale"><p class="antes">El taller trabaja con lo último que le gritaron.</p><p class="ahora">Cada orden dice qué se hace, cuánto y con qué insumos.</p></div><button type="button" class="pasa" data-pasa="pedidos" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>17:30</time><p class="dice"><b>El flete</b><q>Salí con dos viajes y volví con uno.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Salí con dos viajes y volví con uno. Ver cómo queda en el sistema"><span class="cara hoy chat"><i>No entró todo</i><i>¿Quién avisa?</i><i>Mañana termino</i></span><span class="cara erp"><span class="tope"><b>Entrega de VTA-2318</b><u>Parcial</u></span><span><em>Vendido</em><strong>40 placas</strong></span><span><em>Entregado</em><strong>26</strong></span><span><em>Falta entregar</em><strong>14</strong></span></span></button>
+<div class="sale"><p class="antes">Lo que quedó sin entregar depende de que alguien se acuerde.</p><p class="ahora">Lo pendiente queda a la vista de ventas y de depósito.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:maderera-->
+<!--caso:metalurgica--><div class="casos" id="caso-metalurgica" data-casos="metalurgica" data-lugar="tu metalúrgica" hidden><h3 class="oculto">Metalúrgica</h3><ol class="dia"><li class="escena"><time>7:30</time><p class="dice"><b>La planta</b><q>No arrancamos: falta chapa.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="No arrancamos: falta chapa. Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Chapa 1/8: ¿pedida?</i><i>llamar a Ortiz</i><i>parar la línea 2</i></span><span class="cara erp"><span class="tope"><b>Chapa 1/8</b><u>Bajo mínimo</u></span><span><em>Hay</em><strong>14 un.</strong></span><span><em>Mínimo</em><strong>40 un.</strong></span><span><em>Reposición sugerida</em><strong>26 un.</strong></span></span></button>
+<div class="sale"><p class="antes">Te enterás de que falta cuando la gente ya está parada.</p><p class="ahora">El sistema avisa antes de llegar a cero y sugiere cuánto pedir.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>10:00</time><p class="dice"><b>Un cliente</b><q>¿En qué está lo mío?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿En qué está lo mío? Ver cómo queda en el sistema"><span class="cara hoy chat"><i>¿Cómo va?</i><i>¿Y?</i><i>Paso a verlo</i></span><span class="cara erp"><span class="tope"><b>Orden de producción</b><u>En proceso</u></span><span><em>Producto</em><strong>Portón corredizo</strong></span><span><em>Pedidos</em><strong>4</strong></span><span><em>Terminados</em><strong>3</strong></span></span></button>
+<div class="sale"><p class="antes">Para contestar hay que ir hasta el taller a preguntar.</p><p class="ahora">Mirás la orden y le contestás en el momento.</p></div><button type="button" class="pasa" data-pasa="pedidos" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>15:00</time><p class="dice"><b>Compras</b><q>¿A quién le compramos más barato?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿A quién le compramos más barato? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Ortiz: 41 mil</i><i>Sur: ¿39?</i><i>+ flete</i></span><span class="cara erp"><span class="tope"><b>Compra de chapa</b><u>Comparada</u></span><span><em>Ortiz</em><strong>$ 41.200</strong></span><span><em>Aceros del Sur</em><strong>$ 39.900</strong></span><span><em>Última compra</em><strong>$ 38.700</strong></span></span></button>
+<div class="sale"><p class="antes">Se compara por teléfono y se decide de memoria.</p><p class="ahora">Tenés lo que le compraste a cada proveedor y a qué precio.</p></div><button type="button" class="pasa" data-pasa="precios" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>18:45</time><p class="dice"><b>Vos</b><q>¿Este trabajo dejó ganancia?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Este trabajo dejó ganancia? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Portón: 1.900.000</i><i>chapa + horas: ?</i><i>creo que sí</i></span><span class="cara erp"><span class="tope"><b>Portón corredizo</b><u>Terminado</u></span><span><em>Precio</em><strong>$ 1.900.000</strong></span><span><em>Costo</em><strong>$ 1.310.000</strong></span><span><em>Margen</em><strong>31&nbsp;%</strong></span></span></button>
+<div class="sale"><p class="antes">El costo real se sabe tarde, o no se sabe.</p><p class="ahora">Cada producto muestra su costo, con los insumos que lleva.</p></div><button type="button" class="pasa" data-pasa="numeros" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:metalurgica-->
+<!--caso:elaboradora--><div class="casos" id="caso-elaboradora" data-casos="elaboradora" data-lugar="tu fábrica de alimentos" hidden><h3 class="oculto">Fábrica de alimentos</h3><ol class="dia"><li class="escena"><time>5:30</time><p class="dice"><b>Producción</b><q>¿Cuánta harina lleva la tanda doble?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Cuánta harina lleva la tanda doble? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Pan de molde, tanda x 2</i><i>harina: 45 kg</i><i>harina: 50 kg (¿confirmado?)</i></span><span class="cara erp"><span class="tope"><b>Receta: pan de molde</b><u>Tanda x 2</u></span><span><em>Harina</em><strong>50 kg</strong></span><span><em>Levadura</em><strong>1,2 kg</strong></span><span><em>Rinde</em><strong>120 un.</strong></span></span></button>
+<div class="sale"><p class="antes">La fórmula está en un papel corregido a mano. Cada turno la hace distinta.</p><p class="ahora">La receta está cargada y dice cuánto lleva cada tanda.</p></div><button type="button" class="pasa" data-pasa="pedidos" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>9:00</time><p class="dice"><b>Calidad</b><q>¿De qué lote era este paquete?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿De qué lote era este paquete? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Lote: ¿martes?</i><i>harina: la nueva</i><i>buscar remito</i></span><span class="cara erp"><span class="tope"><b>Lote L-0418</b><u>Liberado</u></span><span><em>Elaborado</em><strong>22/12</strong></span><span><em>Vence</em><strong>05/01</strong></span><span><em>Unidades</em><strong>480</strong></span></span></button>
+<div class="sale"><p class="antes">Para saber de dónde salió hay que revisar carpetas.</p><p class="ahora">Cada lote guarda cuándo se hizo, cuánto salió y cuándo vence.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>13:00</time><p class="dice"><b>Compras</b><q>¿Llegamos con el azúcar?</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="¿Llegamos con el azúcar? Ver cómo queda en el sistema"><span class="cara hoy papel"><i>Azúcar: 3 bolsas</i><i>alcanza hasta… ?</i><i>pedir por las dudas</i></span><span class="cara erp"><span class="tope"><b>Azúcar 50 kg</b><u>Bajo mínimo</u></span><span><em>Hay</em><strong>3 bolsas</strong></span><span><em>Mínimo</em><strong>10 bolsas</strong></span><span><em>Reposición sugerida</em><strong>7 bolsas</strong></span></span></button>
+<div class="sale"><p class="antes">Se compra por las dudas: de más o tarde.</p><p class="ahora">El sistema compara el stock con el mínimo y sugiere la compra.</p></div><button type="button" class="pasa" data-pasa="stock" aria-pressed="false">Nos pasa</button></li>
+<li class="escena"><time>17:00</time><p class="dice"><b>El súper</b><q>Te faltaron 20 cajas.</q></p>
+<button type="button" class="giro" aria-pressed="false" aria-label="Te faltaron 20 cajas. Ver cómo queda en el sistema"><span class="cara hoy chat"><i>Llegó incompleto</i><i>Te descuento</i><i>Visto 17:20</i></span><span class="cara erp"><span class="tope"><b>Entrega de VTA-2318</b><u>Parcial</u></span><span><em>Vendido</em><strong>100 cajas</strong></span><span><em>Entregado</em><strong>80</strong></span><span><em>Falta entregar</em><strong>20</strong></span></span></button>
+<div class="sale"><p class="antes">Te enterás por el cliente, cuando ya te lo descontó.</p><p class="ahora">Lo entregado y lo pendiente quedan registrados con su remito.</p></div><button type="button" class="pasa" data-pasa="entregas" aria-pressed="false">Nos pasa</button></li>
+</ol></div><!--/caso:elaboradora-->
+  </div>
+</section>
+
+<section class="pantallas" id="pantallas" aria-labelledby="t-pantallas">
+  <div class="ancho cab"><h2 id="t-pantallas">Miralo trabajar</h2><p>Una venta de punta a punta, en cuatro pasos.</p></div>
+  <div class="ancho escenario" id="escenario">
+    <div class="marco"><div class="vidrio" id="vidrio"></div></div>
+    <div class="mando"><button type="button" id="atras" aria-label="Paso anterior"></button><button type="button" id="play" aria-label="Pausar"></button><button type="button" id="adelante" aria-label="Paso siguiente"></button>
+      <div class="riel"><div class="barra-video"><i></i><span class="caja"></span><input type="range" id="tiempo" min="0" max="400" step="1" value="0" aria-label="Momento del video"></div><ol id="pasos-video"></ol></div></div>
+  </div>
+</section>
+
+<section class="modulos" id="modulos" aria-labelledby="t-modulos">
+  <div class="ancho">
+    <div class="cab2"><div><h2 id="t-modulos">Buscá lo que hoy resolvés en una planilla</h2><p class="ayuda">87 funciones en 9 áreas. Empezás por las que necesitás.</p></div>
+    <label class="buscar"><span class="oculto">Buscar una función del ERP</span><input id="buscar" type="search" autocomplete="off" placeholder="Fiado, me deben, subir precios…"></label></div>
+    <div id="cuenta" role="status"></div>
+    <div id="indice"><div class="area"><h3>Ventas</h3><ul><li>Facturación</li><li>Cotizaciones</li><li>Pedidos</li><li>Entregas pendientes</li><li>Borradores de ventas</li><li>Clientes</li><li>Vendedores</li><li>Lista de precios</li><li>Actualización masiva de precios</li><li>Etiquetas de góndola y carteles</li><li>Promociones</li><li>Cobranzas</li><li>Recibos</li></ul></div>
+<div class="area"><h3>Compras</h3><ul><li>Solicitudes de compra</li><li>Órdenes de compra</li><li>Recepción de mercadería</li><li>Control de calidad</li><li>Proveedores</li><li>Cuentas de proveedores</li><li>Órdenes de pago</li><li>Evaluación de proveedores</li><li>Facturas de compra</li><li>Devoluciones</li><li>Gastos</li></ul></div>
+<div class="area"><h3>Producción e inventarios</h3><ul><li>Recetas de elaboración</li><li>Órdenes de producción</li><li>Insumos</li><li>Productos</li><li>Unidades de medida</li><li>Gestión de costos</li><li>Consulta de stock</li><li>Stock mínimo y reposición</li><li>Recuentos de inventario</li><li>Lotes y vencimientos</li><li>Transferencias entre depósitos</li><li>Ajustes de stock</li><li>Depósitos</li></ul></div>
+<div class="area"><h3>Logística</h3><ul><li>Viajes</li><li>Mis viajes</li><li>Servicios de flete</li><li>Balanzas</li><li>Logística y reparto</li><li>Mis repartos</li><li>Cobranzas en ruta</li><li>Transportistas</li></ul></div>
+<div class="area"><h3>Flota</h3><ul><li>Vehículos</li><li>Choferes y repartidores</li><li>Documentación y vencimientos</li><li>Cargas de combustible</li><li>Rendimiento y comparativos</li><li>Alertas de combustible</li><li>Planes de mantenimiento</li><li>Historial de mantenimiento</li><li>Neumáticos</li><li>Costos y rentabilidad</li></ul></div>
+<div class="area"><h3>Finanzas</h3><ul><li>Panel financiero</li><li>Caja</li><li>Bancos</li><li>Billeteras</li><li>Tarjetas</li><li>Cheques</li><li>Transferencias propias</li><li>Conciliación</li><li>Cuenta corriente de clientes</li><li>Límite de crédito</li><li>Vencimientos</li><li>Saldos de proveedores</li></ul></div>
+<div class="area"><h3>Impuestos</h3><ul><li>Impuestos y alícuotas</li><li>Percepciones y retenciones</li><li>Libro de IVA ventas</li><li>Libro de IVA compras</li><li>Comprobantes fiscales</li><li>Exportar información fiscal</li></ul></div>
+<div class="area"><h3>Reportes</h3><ul><li>Inteligencia empresarial</li><li>Ventas por período</li><li>Clientes</li><li>Productos</li><li>Inventarios</li><li>Actividad de caja</li><li>Cuentas por cobrar</li><li>Cuentas por pagar</li></ul></div>
+<div class="area"><h3>Tareas</h3><ul><li>Mis tareas</li><li>Calendario</li><li>Tareas por responsable</li><li>Reglas de tareas</li><li>Recordatorios</li><li>Plantillas</li></ul></div>
+</div>
+  </div>
+</section>
+
+<section class="retiro" id="retiro" aria-labelledby="t-retiro">
+  <div class="ancho">
+    <div><h2 id="t-retiro">Tu cliente compra por WhatsApp y retira sin hacer fila</h2>
+      <p class="pronto">Próximamente en Deploy Data</p>
+      <p>Escribe lo que necesita y recibe el precio y si hay stock. Cuando llega a tu local, el pedido está listo: paga y se lo lleva. Vos contestás menos mensajes y tenés más tiempo para quien necesita asesoramiento.</p>
+      <button type="button" class="boton claro" id="quiero-retiro" aria-pressed="false">Me interesa para mi negocio</button></div>
+    <div class="charla" id="charla" role="img" aria-label="Ejemplo: un cliente pide dos brocas y cien tarugos por WhatsApp, recibe el total y pasa a retirar a las 17.">
+      <p class="de">Hola, necesito 2 brocas widia de 8 y 100 tarugos del 8.</p>
+      <p>Hay stock. Son $ 14.272. ¿Te lo preparamos para retirar?</p>
+      <p class="de">Sí, paso a las 17.</p>
+      <div class="vale"><span class="cajita"></span><b>Listo para retirar a las 17:00</b><span>Se paga al retirar</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="paraquien" aria-labelledby="t-quien">
+  <div class="ancho"><h2 id="t-quien">Cómo se empieza</h2>
+  <ol class="pasos">
+    <li><div class="mesa"><div class="nota" id="nota-demo"></div></div><b>Demo con tu caso</b>Recorremos las pantallas de los problemas que marcaste.</li>
+    <li><div class="mesa"><ul class="hechos"><li>Depósitos</li><li>Listas de precios</li><li>Límites de crédito</li><li>Emisión fiscal</li></ul></div><b>Tu empresa en el sistema</b>Cargamos la configuración. Deploy Data habilita la emisión fiscal.</li>
+    <li><div class="mesa"><div class="excel" id="excel"><span>Cemento 50 kg<em>9.800</em></span><span class="error">Broca widia 8<em>sin precio</em></span><span>Hierro del 8<em>11.500</em></span><span>Cal 25 kg<em>6.200</em></span></div></div><b>Tus datos adentro</b>Importás productos y clientes desde Excel. Las filas con error se separan antes de confirmar.</li>
+    <li><div class="mesa roles"><div class="chips" id="roles" role="group" aria-label="Ver qué usa cada persona"></div><p id="ve" aria-live="polite"></p></div><b>Tu equipo trabajando</b>Vos decidís qué ve cada uno. Tocá un puesto para ver un ejemplo.</li>
+  </ol></div>
+</section>
+
+<section class="preguntas" id="preguntas" aria-labelledby="t-preg">
+  <div class="ancho dos"><div><h2 id="t-preg">Lo que se pregunta antes de cambiar de sistema</h2></div>
+  <div>
+    <details open><summary>¿Cuánto cuesta?</summary><p>Depende de los módulos que uses y de cuántas personas entren al sistema. Por eso primero vemos tu operación y después te pasamos el presupuesto.</p></details>
+    <details><summary>¿Cómo sé si un ERP es para mi empresa?</summary><p>Te conviene si manejás stock, vendés en cuenta corriente, entregás en partes o hacés repartos, y hoy cada cosa está en una planilla distinta. Si solo necesitás emitir facturas, alcanza con un facturador y te va a salir más barato.</p></details>
+    <details><summary>¿Emite factura electrónica de ARCA?</summary><p>Sí. Emite facturas A, B y C, notas de crédito y de débito, con su CAE. Deploy Data habilita la emisión fiscal durante la configuración inicial.</p></details>
+    <details><summary>¿Cómo actualizo precios cuando cambia el proveedor?</summary><p>Elegís los productos y las listas, aplicás un porcentaje o un importe y definís el redondeo. El sistema te muestra el precio actual y el nuevo de cada producto antes de confirmar.</p></details>
+    <details><summary>¿Sirve si vendo hoy y entrego en varias veces?</summary><p>Sí. Registrás entregas parciales con su remito y la venta muestra las cantidades pendientes hasta completarse.</p></details>
+    <details><summary>¿Mis clientes van a poder comprar por WhatsApp?</summary><p>Próximamente. Hoy tu vendedor carga el pedido, y las facturas y los remitos se envían por WhatsApp desde el sistema. Si te interesa la compra con retiro, marcalo y lo hablamos en la demo.</p></details>
+    <details><summary>¿Tengo que usar todos los módulos?</summary><p>No. El acceso se define por usuario: quien está en el mostrador ve ventas, quien está en el depósito ve depósito.</p></details>
+    <details><summary>¿Puedo traer mis datos?</summary><p>Sí. El ERP importa productos y clientes desde Excel, con una plantilla. Antes de confirmar te muestra cuántas filas son válidas y cuáles tienen errores.</p></details>
+    <details><summary>¿Los choferes lo usan desde el celular?</summary><p>Sí. Tienen sus propias pantallas: Mis viajes, Mis repartos y la cobranza en ruta.</p></details>
+    <details><summary>¿Quién puede ver los costos y los saldos?</summary><p>Quien vos decidas. Los permisos se asignan por función y por depósito, y las cuentas pueden usar verificación en dos pasos.</p></details>
+  </div></div>
+</section>
+
+<section class="demo" id="demo" aria-labelledby="t-demo">
+  <div class="ancho despacho">
+    <div class="ventana" id="ventana" role="group" aria-label="Muestra del sistema para probar"></div>
+    <div class="turno">
+      <h2 id="t-demo">Pedí una demo con tu negocio adentro</h2>
+      <p class="facil" id="facil">Subí un precio o registrá una entrega en esta muestra. En la demo hacés lo mismo con el sistema completo y los problemas de tu rubro, el día que elijas.</p>
+      <div id="resumen"></div>
+      <div id="paso"></div>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+
+<footer class="pie"><div class="ancho"><a class="marca" href="#inicio"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Deploy Data</a>
+<p>El ERP que conecta ventas, stock, entregas y finanzas.</p><nav aria-label="Pie"><a href="#recorrido">Cómo funciona</a><a href="#modulos">Módulos</a><a href="#preguntas">Preguntas</a><a href="privacidad.html">Privacidad</a></nav><nav class="otros" aria-label="Rubros"><a href="corralones">Corralón</a><a href="ferreterias">Ferretería</a><a href="mayoristas">Mayorista o distribuidora</a><a href="distribuidoras-de-alimentos">Alimentos y bebidas</a><a href="logistica">Logística</a><a href="electricidad">Electricidad e iluminación</a><a href="repuestos">Repuestos y autopartes</a><a href="pinturerias">Pinturería</a><a href="agro">Insumos para el campo</a><a href="madereras">Maderera</a><a href="metalurgicas">Metalúrgica</a><a href="fabricas-de-alimentos">Fábrica de alimentos</a></nav></div></footer>
+
+<div class="barra" id="barra" hidden><span class="cajita" aria-hidden="true"></span><p id="barra-texto"></p><a class="boton claro" href="#demo" id="barra-boton">Terminar</a></div>
+<div class="aviso" id="aviso" hidden>Vista previa: este formulario todavía no envía datos.</div>
+<noscript><p class="nojs">Para pedir la demo necesitás activar JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

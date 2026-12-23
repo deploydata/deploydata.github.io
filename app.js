@@ -1,0 +1,251 @@
+import cfg from './config.js';
+import RUBROS from './rubros.js';
+import { indexar, buscar, plano } from './buscador.js';
+import { crearProbador } from './probador.js';
+import { escenas, escenaGracias } from './escenas/escenas.js';
+
+const $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => [...p.querySelectorAll(s)];
+const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const crear = (t, props = {}, ...h) => { const e = Object.assign(document.createElement(t), props); e.append(...h.filter(x => x != null)); return e; };
+
+/* ── Datos de la ficha ─────────────────────────────────────────── */
+const OP = {
+  rubro: Object.entries(RUBROS).map(([k, r]) => [k, r.chip]),
+  trabas: [['pedidos', 'Pedidos'], ['precios', 'Precios'], ['stock', 'Stock'], ['entregas', 'Entregas'], ['cobranza', 'Cobranzas'], ['numeros', 'Números a tiempo'], ['flota', 'Flota']],
+  equipo: [['1-10', 'Hasta 10'], ['11-50', '11 a 50'], ['51-200', '51 a 200'], ['200+', 'Más de 200']],
+  sistema: [['planillas', 'Planillas y WhatsApp'], ['facturador', 'Un sistema de facturación'], ['erp', 'Otro ERP'], ['medida', 'Un sistema a medida']],
+};
+const nombre = (g, v) => g === 'rubro' ? RUBROS[v]?.nombre ?? '' : OP[g].find(o => o[0] === v)?.[1] ?? '';
+const AREAS = { corralon: ['Ventas', 'Producción e inventarios', 'Finanzas'], mayorista: ['Ventas', 'Logística', 'Finanzas'], ferreteria: ['Ventas', 'Producción e inventarios', 'Compras'], logistica: ['Flota', 'Logística'], alimentos: ['Ventas', 'Producción e inventarios', 'Logística'], electricidad: ['Ventas', 'Producción e inventarios', 'Finanzas'], repuestos: ['Ventas', 'Producción e inventarios', 'Compras'], pintureria: ['Ventas', 'Producción e inventarios', 'Compras'], agro: ['Ventas', 'Logística', 'Finanzas'], maderera: ['Ventas', 'Producción e inventarios', 'Logística'], metalurgica: ['Producción e inventarios', 'Compras', 'Reportes'], elaboradora: ['Producción e inventarios', 'Compras', 'Ventas'], otra: [] };
+const PRIMERO = { corralon: 'entregas', mayorista: 'pedidos', ferreteria: 'precios', logistica: 'flota', alimentos: 'stock', electricidad: 'stock', repuestos: 'precios', pintureria: 'precios', agro: 'entregas', maderera: 'pedidos', metalurgica: 'stock', elaboradora: 'stock', otra: 'pedidos' };
+const VISIBLES = 6; // rubros a la vista antes de «Ver más rubros»
+
+const guardado = (() => { try { return JSON.parse(localStorage.getItem('dd-ficha')) || {}; } catch { return {}; } })();
+const vale = (g, v) => OP[g].some(o => o[0] === v) ? v : null;
+const f = { rubro: vale('rubro', guardado.rubro), trabas: (Array.isArray(guardado.trabas) ? guardado.trabas : []).filter(t => vale('trabas', t)), equipo: vale('equipo', guardado.equipo), sistema: vale('sistema', guardado.sistema), retiro: guardado.retiro === true, consulta: typeof guardado.consulta === 'string' ? guardado.consulta.slice(0, 120) : '' };
+const propio = document.documentElement.dataset.rubro; if (propio) f.rubro = vale('rubro', propio) || f.rubro;
+let lead = null, editando = null, trabasListas = f.trabas.length > 0, atajo = false, mundo = null;
+
+/* ── Conexión ──────────────────────────────────────────────────── */
+const sesion = (() => { try { return sessionStorage.dd ||= crypto.randomUUID(); } catch { return crypto.randomUUID(); } })();
+const inicio = Date.now(); let hayServidor = false;
+const conexion = fetch('api/estado').then(r => r.ok ? r.json() : null).then(j => { hayServidor = j?.ok === true; }).catch(() => {}).then(() => { if (!hayServidor) $('#aviso').hidden = false; });
+const visto = new Set();
+async function evento(tipo, dato = '') { const k = tipo + dato; if (visto.has(k)) return; visto.add(k); await conexion; if (hayServidor) fetch('api/eventos', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sesion, tipo, dato }) }).catch(() => {}); }
+const origen = (() => { const q = new URLSearchParams(location.search), o = {}; for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) if (q.get(k)) o[k] = q.get(k).slice(0, 120); try { if (document.referrer && new URL(document.referrer).host !== location.host) o.referente = new URL(document.referrer).host; } catch {} return o; })();
+
+/* ── Cambios de la ficha: una sola función, todo se entera ─────── */
+function cambiar(g, v, { pintar = true } = {}) {
+  if (lead) return;
+  if (g === 'trabas') f.trabas = f.trabas.includes(v) ? f.trabas.filter(x => x !== v) : [...f.trabas, v]; else f[g] = v;
+  try { localStorage.setItem('dd-ficha', JSON.stringify(f)); } catch {}
+  evento('respuesta', g);
+  if (g === 'rubro') mundo?.saltar();
+  if (g === 'trabas') mundo?.marcar(OP.trabas.findIndex(o => o[0] === v), f.trabas.includes(v));
+  reflejar(); if (pintar) paso();
+}
+function reflejar() {
+  $$('[data-grupo=rubro] .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.rubro));
+  if (f.rubro) { $('#bajada').textContent = RUBROS[f.rubro].bajada; $('#pista').innerHTML = 'Anotado. Bajá y marcá lo que también te pasa a vos.'; }
+  $$('.parada').forEach(p => { const si = f.trabas.includes(p.dataset.traba), b = $('.traba', p); b.setAttribute('aria-pressed', si); b.textContent = si ? 'Marcado' : 'Nos pasa'; });
+  $$('.area').forEach(a => a.classList.toggle('clave', (AREAS[f.rubro] || []).includes($('h3', a).textContent)));
+  verCaso(f.rubro); $$('.pasa').forEach(b => { const si = f.trabas.includes(b.dataset.pasa); b.setAttribute('aria-pressed', si); b.textContent = si ? 'Marcado' : 'Nos pasa'; });
+  { const l = f.trabas; $('#nota-demo').replaceChildren(crear('b', { textContent: 'En tu demo' }), ...(l.length ? [] : [crear('p', { textContent: 'Lo que marques con «Nos pasa» se anota acá.' })]), ...l.slice(0, 3).map(t => crear('span', { textContent: nombre('trabas', t) })), ...(l.length > 3 ? [crear('span', { textContent: `y ${l.length - 3} más` })] : [])); }
+  $('#quiero-retiro').setAttribute('aria-pressed', f.retiro); $('#quiero-retiro').textContent = f.retiro ? 'Anotado en tu pedido' : 'Me interesa para mi negocio';
+  etiqueta(); barra();
+}
+function verCaso(v) {
+  if (!v || !$('#caso-' + v)) v = $$('.casos').find(c => !c.hidden)?.dataset.casos;
+  $$('.casos').forEach(c => { c.hidden = c.dataset.casos !== v; }); $$('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === v)); $('#lugar').textContent = $('#caso-' + v).dataset.lugar;
+}
+
+/* ── Portada y recorrido ───────────────────────────────────────── */
+// Muestra los primeros rubros y guarda el resto detrás de un botón. El elegido siempre se ve.
+function plegar(caja) {
+  const cs = $$('.chip', caja), mas = crear('button', { type: 'button', className: 'enlace mas', textContent: 'Ver más rubros', onclick: () => { caja.classList.add('todos'); mas.remove(); cs[VISIBLES].focus({ preventScroll: true }); } });
+  cs.forEach((c, i) => c.classList.toggle('extra', i >= VISIBLES)); caja.append(mas); return caja;
+}
+$('[data-grupo=rubro]').append(...OP.rubro.map(([v, t]) => { const b = crear('button', { type: 'button', className: 'chip', textContent: t, onclick: () => cambiar('rubro', v) }); b.dataset.v = v; return b; })); plegar($('[data-grupo=rubro]')); if ($('#tabs-rubro')) plegar($('#tabs-rubro'));
+$$('.parada').forEach(p => $('.traba', p).onclick = () => { trabasListas = true; cambiar('trabas', p.dataset.traba); });
+
+$$('[data-tab]').forEach(b => { b.onclick = () => lead ? verCaso(b.dataset.tab) : cambiar('rubro', b.dataset.tab); });
+{ // Un día: tocar un objeto lo pasa del papel al sistema. La llave cambia el día entero.
+  const llave = $('#llave'), poner = (g, si) => g.setAttribute('aria-pressed', si), ver = () => { const v = $$('.casos:not([hidden]) .giro'); llave.setAttribute('aria-checked', v.every(g => g.getAttribute('aria-pressed') === 'true')); };
+  let tocado = false;
+  $$('.giro').forEach(g => { g.onclick = () => { tocado = true; poner(g, g.getAttribute('aria-pressed') !== 'true'); ver(); evento('escena', 'dia'); }; });
+  llave.onclick = () => { tocado = true; const si = llave.getAttribute('aria-checked') !== 'true'; llave.setAttribute('aria-checked', si); $$('.casos').forEach(c => $$('.giro', c).forEach((g, i) => setTimeout(() => poner(g, si), quieto ? 0 : i * 110))); evento('escena', 'dia'); };
+  $$('.pasa').forEach(b => { b.onclick = () => { trabasListas = true; cambiar('trabas', b.dataset.pasa); }; });
+  // La primera se asoma sola una vez y vuelve, para que se entienda que se puede tocar
+  if (!quieto) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); const g = $('.casos:not([hidden]) .giro'); setTimeout(() => { if (!tocado) poner(g, true); }, 1300); setTimeout(() => { if (!tocado) poner(g, false); }, 3900); } }, { threshold: .5 }).observe($('.casos:not([hidden]) .giro'));
+}
+{ // Qué ve cada puesto: ejemplo de permisos
+  const R = { Mostrador: ['Facturación', 'Clientes', 'Consulta de stock'], Depósito: ['Entregas pendientes', 'Recuentos', 'Transferencias'], Chofer: ['Mis viajes', 'Mis repartos', 'Cobranzas en ruta'], Dueño: ['Todo, con costos', 'y rentabilidad'] };
+  const elegir = k => { $$('#roles .chip').forEach(b => b.setAttribute('aria-pressed', b.textContent === k)); $('#ve').replaceChildren(...R[k].map(x => crear('span', { textContent: x }))); };
+  $('#roles').append(...Object.keys(R).map(k => crear('button', { type: 'button', className: 'chip', textContent: k, onclick: () => elegir(k) }))); elegir('Mostrador');
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('.pasos').classList.add('va'); o.disconnect(); } }, { threshold: .4 }).observe($('.pasos'));
+}
+$('#quiero-retiro').onclick = () => cambiar('retiro', !f.retiro);
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#charla').classList.add('va'); o.disconnect(); } }, { threshold: .4 }).observe($('#charla'));
+
+const paradas = $$('[data-parada]');
+let centros = [];
+const medir = () => { centros = paradas.map(p => { const b = p.getBoundingClientRect(); return b.top + scrollY + b.height / 2; }); };
+function alMover() {
+  const y = scrollY + innerHeight / 2; let i = 0; while (i < centros.length - 1 && y > centros[i + 1]) i++;
+  const sig = centros[i + 1], k = sig ? Math.min(1, Math.max(0, (y - centros[i]) / (sig - centros[i]))) : 0;
+  mundo?.ir(i - 1 + k);
+}
+addEventListener('scroll', alMover, { passive: true }); new ResizeObserver(() => { medir(); alMover(); }).observe(document.body); medir(); alMover();
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { evento('parada', e.target.dataset.traba || 'portada'); o.unobserve(e.target); } }), { threshold: .4 }).observe(paradas[0]);
+{ const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { evento('seccion', e.target.dataset.traba || e.target.id); o.unobserve(e.target); } }), { threshold: .3 }); [...paradas.slice(1), $('#rubros'), $('#pantallas'), $('#modulos'), $('#retiro'), $('#demo')].forEach(x => o.observe(x)); }
+
+import('./mundo.js').then(m => {
+  mundo = m.crearMundo($('#escena3d'), { quieto }); if (location.port === '4804') window.__mundo = mundo;
+  f.trabas.forEach(t => mundo.marcar(OP.trabas.findIndex(o => o[0] === t), true)); alMover();
+  requestAnimationFrame(() => $('.lienzo').classList.add('viva'));
+}).catch(e => console.warn('Sin 3D, queda la imagen fija.', e));
+
+/* ── Barra: cuánto falta ───────────────────────────────────────── */
+let enDemo = false; const tapa = new Set();
+function barra() {
+  const b = $('#barra'), hay = f.rubro || f.trabas.length || f.retiro || f.consulta; if (lead || !hay) { b.hidden = true; return; }
+  const n = f.trabas.length, partes = [f.rubro && f.rubro !== 'otra' ? nombre('rubro', f.rubro) : '', n ? (n === 1 ? '1 problema marcado' : n + ' problemas marcados') : ''].filter(Boolean);
+  $('#barra-texto').textContent = partes.join(' · ') || 'Tu pedido está empezado'; $('#barra-boton').textContent = 'Pedir la demo'; b.hidden = false; b.classList.toggle('lejos', enDemo);
+}
+{ const o = new IntersectionObserver(es => { es.forEach(e => tapa[e.isIntersecting ? 'add' : 'delete'](e.target)); enDemo = tapa.size > 0; $('#barra').classList.toggle('lejos', enDemo); }, { threshold: .1 }); o.observe($('#demo')); o.observe($('#escenario')); }
+
+/* ── Índice de funciones ───────────────────────────────────────── */
+{
+  const filas = $$('.area li').map(li => ({ li, nombre: li.textContent, area: $('h3', li.closest('.area')).textContent })), indice = indexar(filas), cuenta = $('#cuenta'); let espera = 0;
+  const sumar = texto => crear('button', { type: 'button', className: 'enlace', textContent: f.consulta === texto ? 'Sumado a tu pedido' : 'Preguntarlo en mi demo', onclick: ev => { cambiar('consulta', texto); ev.target.textContent = 'Sumado a tu pedido'; } });
+  $('#buscar').oninput = e => {
+    const texto = e.target.value.trim(), { vacia, lista } = buscar(indice, texto), hay = new Set(lista.map(r => r.f.li)); clearTimeout(espera);
+    $('#indice').classList.toggle('filtrando', !vacia && hay.size > 0);
+    filas.forEach(x => x.li.classList.toggle('va', hay.has(x.li))); $$('.area').forEach(a => a.classList.toggle('nada', hay.size > 0 && !$('.va', a)));
+    if (vacia) return cuenta.replaceChildren();
+    if (!hay.size) {
+      cuenta.replaceChildren(crear('p', {}, 'No lo reconocimos con esas palabras. Puede estar con otro nombre: '), sumar(texto));
+      // Solo palabras sueltas, sin números ni arrobas: sirve para enseñarle al buscador
+      if (/^[\p{L} ]{4,30}$/u.test(texto)) espera = setTimeout(() => evento('sinresultado', plano(texto)), 1500); return;
+    }
+    const nombres = [...new Set(lista.map(r => r.f.nombre))], top = nombres.slice(0, 3), n = nombres.length;
+    cuenta.replaceChildren(crear('p', {}, lista[0].parte < 1 ? 'Lo más parecido que tenemos: ' : lista[0].nombre ? 'Está: ' : 'En el ERP se llama ', crear('b', { textContent: top.join(', ') }), n > 3 ? ` y ${n - 3} más.` : '.'), sumar(texto)); evento('busqueda');
+  };
+}
+
+/* ── Miralo trabajar: los cuatro pasos seguidos, como un solo video ── */
+{
+  const vidrio = $('#vidrio'), play = $('#play'), barraV = $('.barra-video'), tiempo = $('#tiempo'), N = escenas.length, capas = [], titulos = escenas.map((e, n) => crear('li', {}, crear('b', { textContent: e.titulo }), crear('span', { textContent: e.bajada })));
+  let i = 0, t = 0, anda = !quieto, visible = false, arrastra = false, ultimo = 0, turno = 0, marco = 0;
+  $('#pasos-video').append(...titulos);
+  async function preparar(e) {
+    if (e.modulo) { const m = await import(new URL('escenas/' + e.modulo.replace('./', ''), document.baseURI)); const el = crear('div'); return { el, dur: m.duracion, api: m.montar(el) }; }
+    if (e.html) { const el = crear('iframe', { src: e.html, title: e.titulo }); let dur = 10; addEventListener('message', ev => { if (ev.source === el.contentWindow && ev.data?.tipo === 'dd:lista') dur = +ev.data.duracion || dur; }); return { el, get dur() { return dur; }, api: { ir: x => el.contentWindow?.postMessage({ tipo: 'dd:ir', t: x }, '*') } }; }
+    if (e.video) { const el = crear('video', { src: e.video, muted: true, playsInline: true, preload: 'auto', poster: e.poster || '' }); el.setAttribute('aria-label', e.titulo); return { el, get dur() { return el.duration || 10; }, video: el, api: { ir: x => { if (Math.abs(el.currentTime - x) > .3) el.currentTime = x; } } }; }
+    throw Error('La escena no tiene animación');
+  }
+  // Cada escena se monta una sola vez y queda en su capa. Cambiar de paso es mostrar otra capa: no hay parpadeo.
+  const capa = n => capas[n] ||= preparar(escenas[n]).catch(err => { console.warn('Escena', escenas[n].id, err); return { el: crear('img', { className: 'poster', src: escenas[n].poster, alt: escenas[n].alt }), dur: 6, api: { ir() {} } }; }).then(p => { p.el.classList.add('capa'); vidrio.append(p.el); return capas[n].p = p; });
+  const act = () => capas[i]?.p;
+  function pintar() {
+    const p = act(), k = (i + (p ? Math.min(1, t / p.dur) : 0)) / N, fin = i === N - 1 && k > .999; barraV.style.setProperty('--k', k);
+    if (!arrastra) tiempo.value = k * 100 * N; tiempo.setAttribute('aria-valuetext', `Paso ${i + 1} de ${N}: ${escenas[i].titulo}`);
+    play.className = fin ? 'otra' : anda ? '' : 'quieto'; play.setAttribute('aria-label', fin ? 'Ver de nuevo' : anda ? 'Pausar' : 'Reproducir'); $('#atras').disabled = !i && t < .1; $('#adelante').disabled = i === N - 1;
+    titulos.forEach((x, n) => { if (n === i) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
+  }
+  // Va a un momento de un paso: parte es de 0 a 1
+  async function irA(n, parte = 0) {
+    const yo = ++turno, p = capas[n]?.p || await capa(n); if (yo !== turno) return;
+    if (n !== i) act()?.video?.pause(); i = n; t = parte * p.dur; p.api.ir(t); capas.forEach((c, k) => c?.p?.el.classList.toggle('activa', k === n)); if (n + 1 < N) capa(n + 1); pintar(); correr();
+  }
+  function correr() { cancelAnimationFrame(marco); const p = act(); if (p && anda && visible && !arrastra) { ultimo = performance.now(); p.video?.play().catch(() => {}); marco = requestAnimationFrame(tic); } else p?.video?.pause(); }
+  function tic(ms) {
+    const p = act(); t = p.video ? p.video.currentTime : t + Math.max(0, Math.min(.1, (ms - ultimo) / 1000)); ultimo = ms; if (!p.video) p.api.ir(Math.min(t, p.dur));
+    if (t >= p.dur - .02) { if (i < N - 1) return void irA(i + 1); t = p.dur; anda = false; return pintar(); }
+    pintar(); marco = requestAnimationFrame(tic);
+  }
+  const deUsuario = () => evento('escena', escenas[i].id);
+  play.onclick = () => { const p = act(); if (!p) return; if (i === N - 1 && t >= p.dur - .03) { anda = true; irA(0); } else { anda = !anda; pintar(); correr(); } deUsuario(); };
+  $('#atras').onclick = () => irA(t > 1.5 ? i : Math.max(0, i - 1)).then(deUsuario); $('#adelante').onclick = () => irA(Math.min(N - 1, i + 1)).then(deUsuario);
+  const alValor = () => { const v = tiempo.value / 100, n = Math.min(N - 1, Math.floor(v)); irA(n, v - n); };
+  tiempo.oninput = alValor; tiempo.onpointerdown = () => { arrastra = true; correr(); }; tiempo.onchange = () => { arrastra = false; deUsuario(); correr(); }; addEventListener('pointerup', () => { if (arrastra) { arrastra = false; pintar(); correr(); } });
+  tiempo.onkeydown = ev => { const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[ev.key]; if (d) { ev.preventDefault(); tiempo.value = +tiempo.value + d; alValor(); } };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; correr(); }, { threshold: .35 }).observe($('#escenario'));
+  irA(0, quieto ? 1 : 0);
+}
+
+/* ── Resumen de lo que ya contó: se corrige tocándolo ──────────── */
+const probador = crearProbador($('#ventana'), { alTocar: k => evento('escena', 'probador-' + k) });
+function etiqueta() {
+  const uno = (g, t) => t ? crear(lead ? 'span' : 'button', { ...(lead ? {} : { type: 'button', ariaLabel: `Cambiar: ${t}`, onclick: () => { editando = g; paso(true); } }), textContent: t }) : null;
+  const partes = [uno('rubro', nombre('rubro', f.rubro)), uno('trabas', f.trabas.map(t => nombre('trabas', t)).join(', ')), uno('equipo', f.equipo && nombre('equipo', f.equipo) + ' personas'), uno('sistema', nombre('sistema', f.sistema)), f.retiro ? crear('span', { textContent: 'Pedidos por WhatsApp con retiro' }) : null, f.consulta ? crear('span', { textContent: `Pregunta: ${f.consulta}` }) : null].filter(Boolean);
+  $('#resumen').replaceChildren(...(partes.length ? [crear('b', { textContent: lead?.numero ? `Pedido ${lead.numero}` : 'Ya nos contaste' }), ...partes, ...(lead?.horario ? [crear('span', { textContent: 'Prefiere ' + lead.horario })] : [])] : []));
+  probador.actualizar(f, PRIMERO[f.rubro]);
+}
+
+/* ── Preguntas: solo las que faltan, de a una ──────────────────── */
+const PREG = {
+  rubro: ['¿Qué negocio tenés?', ''], trabas: ['¿Dónde se te traba la operación?', 'Marcá todas las que quieras.'],
+  equipo: ['¿Cuántas personas son?', 'Contando mostrador, depósito, reparto y administración.'], sistema: ['¿Con qué se manejan hoy?', ''],
+};
+const falta = () => editando || (atajo ? null : ['rubro', 'trabas', 'equipo', 'sistema'].find(g => g === 'trabas' ? !trabasListas : !f[g]));
+let ultimoPaso = '';
+function paso(enfocar) {
+  const p = $('#paso'), g = lead ? 'gracias' : falta() || 'contacto';
+  if (g === ultimoPaso && g !== 'trabas' && !enfocar) { if (PREG[g]) $$('.chip', p).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f[g])); return; }
+  if (g === 'trabas' && ultimoPaso === 'trabas') { $$('.chip', p).forEach(b => b.setAttribute('aria-pressed', f.trabas.includes(b.dataset.v))); return; }
+  const venia = p.contains(document.activeElement) || enfocar; ultimoPaso = g; p.replaceChildren(PREG[g] ? pregunta(g) : g === 'contacto' ? contacto() : gracias());
+  const h = $('h3', p); if (venia && h) { h.tabIndex = -1; h.focus({ preventScroll: true }); h.style.outline = 'none'; const y = h.getBoundingClientRect(); if (y.top < 80 || y.bottom > innerHeight) $('#demo').scrollIntoView({ block: 'start' }); }
+}
+function pregunta(g) {
+  const [t, b] = PREG[g], multi = g === 'trabas', d = crear('div', { className: 'entra' }, crear('h3', { textContent: t }), crear('p', { className: 'chico', textContent: b }));
+  d.append(crear('div', { className: 'chips' }, ...OP[g].map(([v, n]) => { const c = crear('button', { type: 'button', className: 'chip', textContent: n, onclick: () => { if (!multi) editando = null; evento('formulario'); cambiar(g, v); } }); c.dataset.v = v; c.setAttribute('aria-pressed', multi ? f.trabas.includes(v) : f[g] === v); return c; }))); if (g === 'rubro') plegar($('.chips', d));
+  const s = crear('div', { className: 'sigue' }); if (multi) s.append(crear('button', { type: 'button', className: 'boton', textContent: 'Seguir', onclick: () => { trabasListas = true; editando = null; paso(true); } }));
+  if (!editando) s.append(crear('button', { type: 'button', className: 'enlace', textContent: 'Dejar solo mi contacto', onclick: () => { atajo = true; paso(true); } })); d.append(s); return d;
+}
+const esMail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), esTel = v => { const n = v.replace(/\D/g, ''); return !/[a-z@]/i.test(v) && n.length >= 10 && n.length <= 15; };
+let borrador = { nombre: '', empresa: '', contacto: '' };
+function contacto() {
+  const fo = crear('form', { className: 'entra', noValidate: true });
+  fo.innerHTML = `<h3>¿A quién le escribimos?</h3><p class="chico">Con esto alcanza para preparar tu demo.</p>
+  <label class="campo"><span>Tu nombre</span><input id="nombre" name="nombre" autocomplete="name" maxlength="80" required><small id="e-nombre"></small></label>
+  <label class="campo"><span>Nombre de la empresa <i>(opcional)</i></span><input id="empresa" name="empresa" autocomplete="organization" maxlength="120"></label>
+  <label class="campo"><span>WhatsApp o email</span><input id="contacto" name="contacto" autocomplete="on" maxlength="120" autocapitalize="off" spellcheck="false" required aria-describedby="e-contacto"><small id="e-contacto">Uno solo, el que más uses.</small></label>
+  <label class="trampa" aria-hidden="true">Sitio web<input name="web" tabindex="-1" autocomplete="off"></label>
+  <button class="boton">Pedir mi demo</button><small id="e-envio" role="alert" class="legal" style="display:block"></small>
+  <p class="legal">Usamos estos datos para coordinar la demo y responderte. No los compartimos con terceros para publicidad. <a href="privacidad.html">Privacidad</a></p>`;
+  const n = $('#nombre', fo), c = $('#contacto', fo), em = $('#empresa', fo); n.value = borrador.nombre; em.value = borrador.empresa; c.value = borrador.contacto;
+  fo.oninput = () => { borrador = { nombre: n.value, empresa: em.value, contacto: c.value }; evento('formulario'); };
+  const marcar = (i, msg) => { const l = i.closest('.campo'); l.classList.toggle('mal', !!msg); i.setAttribute('aria-invalid', !!msg); $('small', l).textContent = msg || (i === c ? (esMail(c.value.trim()) ? 'Te escribimos por email.' : esTel(c.value) ? 'Te escribimos por WhatsApp.' : 'Uno solo, el que más uses.') : ''); return !msg; };
+  const okN = () => marcar(n, n.value.trim().length < 2 ? 'Escribí tu nombre.' : ''), okC = () => { const v = c.value.trim(); return marcar(c, esMail(v) || esTel(v) ? '' : /@/.test(v) ? 'Revisá el email: parece incompleto.' : /\d/.test(v) ? 'Escribí el número con código de área. Ej.: 11 2345 6789.' : 'Escribí un WhatsApp o un email.'); };
+  c.addEventListener('input', () => { if (c.closest('.campo').classList.contains('mal')) okC(); else marcar(c, ''); }); c.onblur = () => c.value && okC(); n.oninput = () => n.closest('.campo').classList.contains('mal') && okN();
+  fo.onsubmit = async ev => {
+    ev.preventDefault(); const a = okN(), b = okC(); if (!a || !b) { (a ? c : n).focus(); return; }
+    const bt = $('.boton', fo); bt.disabled = true; bt.textContent = 'Enviando…'; $('#e-envio', fo).textContent = '';
+    try {
+      await conexion; let j = { id: null, numero: null };
+      if (hayServidor) { const r = await fetch('api/leads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...f, nombre: n.value.trim(), empresa: em.value.trim(), contacto: c.value.trim(), web: fo.web.value, sesion, origen, demora: Date.now() - inicio }) }); j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'No se pudo enviar. Probá de nuevo en un minuto.'); }
+      lead = { ...j, nombre: n.value.trim(), empresa: em.value.trim(), contacto: c.value.trim() }; editando = null; try { localStorage.removeItem('dd-ficha'); } catch {}
+      $('#t-demo').textContent = hayServidor ? 'Tu demo está pedida' : 'Pedí una demo con tu negocio adentro'; $('#facil').hidden = true; reflejar(); paso(true);
+    } catch (e) { bt.disabled = false; bt.textContent = 'Pedir mi demo'; $('#e-envio', fo).textContent = e instanceof TypeError ? 'No hay conexión. Tus datos siguen acá: probá de nuevo.' : e.message; }
+  }; return fo;
+}
+const FERIADOS = ['1-1', '24-3', '2-4', '1-5', '25-5', '20-6', '9-7', '8-12', '25-12'];
+function proximos(n) { const r = [], d = new Date(); while (r.length < n) { d.setDate(d.getDate() + 1); if (d.getDay() % 6 && !FERIADOS.includes(d.getDate() + '-' + (d.getMonth() + 1))) r.push(new Date(d)); } return r; }
+function gracias() {
+  const d = crear('div', { className: 'entra' }, crear('h3', { textContent: hayServidor ? `Listo, ${lead.nombre.split(' ')[0]}. Recibimos tu pedido.` : 'Así termina el pedido. En esta vista previa no se envió nada.' }), crear('p', { className: 'chico', textContent: '¿Cuándo te queda mejor? Es opcional; después confirmamos el horario con vos.' }));
+  let dia = null, franja = null; const dias = proximos(5).map(x => x.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'numeric' }).replace(',', '').replace('-', '/'));
+  const fila = (op, set) => { const w = crear('div', { className: 'chips', style: 'margin-bottom:14px' }); w.append(...op.map(o => crear('button', { type: 'button', className: 'chip', textContent: o[0].toUpperCase() + o.slice(1), onclick: ev => { $$('.chip', w).forEach(z => z.setAttribute('aria-pressed', z === ev.currentTarget)); set(o); } }))); $$('.chip', w).forEach(z => z.setAttribute('aria-pressed', false)); return w; };
+  const emp = crear('input', { id: 'empresa', maxLength: 120, autocomplete: 'organization' }), msg = crear('p', { className: 'legal' }); msg.setAttribute('role', 'status');
+  const bt = crear('button', { type: 'button', className: 'boton', textContent: 'Guardar preferencia', onclick: async () => {
+    const horario = [dia, franja].filter(Boolean).join(', '); if (!horario && !emp.value.trim()) { msg.textContent = lead.empresa ? 'Elegí un día o un horario.' : 'Elegí un día o escribí el nombre de la empresa.'; return; }
+    bt.disabled = true; try { if (hayServidor) { const r = await fetch('api/leads/' + lead.id, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: lead.token, horario, empresa: emp.value.trim() }) }); if (!r.ok) throw 0; } lead.horario = horario; etiqueta(); msg.textContent = hayServidor ? 'Guardado. Gracias.' : 'Vista previa: no se guardó.'; } catch { msg.textContent = 'No se pudo guardar, pero tu pedido ya está recibido.'; } bt.disabled = false;
+  } });
+  d.append(fila(dias, x => dia = x), fila(['por la mañana', 'por la tarde'], x => franja = x), lead.empresa ? '' : crear('label', { className: 'campo' }, crear('span', { textContent: 'Empresa (opcional)' }), emp), bt, msg);
+  if (cfg.plazoRespuesta) d.append(crear('p', { className: 'legal', textContent: 'Te respondemos ' + cfg.plazoRespuesta + '.' }));
+  if (cfg.whatsapp) d.append(crear('p', { className: 'legal' }, crear('a', { href: `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent('Hola, pedí una demo de Deploy Data' + (lead.numero ? ' (' + lead.numero + ')' : ''))}`, textContent: 'Escribir por WhatsApp' })));
+  if (escenaGracias?.video) d.append(crear('video', { src: escenaGracias.video, controls: true, playsInline: true, style: 'width:100%;border-radius:12px;margin-top:24px' }));
+  return d;
+}
+
+reflejar(); paso(); evento('visita');
