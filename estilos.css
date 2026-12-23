@@ -228,7 +228,7 @@ body:has(.camino){background:var(--azul)}
 .excel span{display:flex;justify-content:space-between;align-items:center;height:37px;padding:0 8px;border-bottom:1px solid var(--linea);transition:transform .7s var(--sale) .5s,background .4s .4s}.excel em{font-style:normal;font-variant-numeric:tabular-nums}
 .excel .error,.excel span:last-child{border-color:transparent}.va .excel .error{background:var(--carton);border-radius:6px;transform:translateY(78px);font-weight:660}.va .excel .error~span{transform:translateY(-37px)}
 .roles{background:var(--noche);color:#fff}.roles .chips{gap:6px}.roles .chip{min-height:40px;padding:4px 11px;font-size:15px}.roles .chip[aria-pressed=true]{background:#fff;color:var(--noche);border-color:#fff}
-#ve{margin-top:12px;line-height:1.35}#ve span{display:inline-block;margin-right:12px;font-weight:600}
+#ve{margin-top:12px;line-height:1.35;font-weight:600;text-wrap:balance}
 @media(prefers-reduced-motion:no-preference){.pasos .hechos li::before,.pasos .hechos li::after{scale:0;transition:scale .4s var(--sale)}.va .hechos li::before,.va .hechos li::after{scale:1}.va .hechos li:nth-child(2)::before,.va .hechos li:nth-child(2)::after{transition-delay:.2s}.va .hechos li:nth-child(3)::before,.va .hechos li:nth-child(3)::after{transition-delay:.4s}.va .hechos li:nth-child(4)::before,.va .hechos li:nth-child(4)::after{transition-delay:.6s}}
 
 /* Hoy y con Deploy Data: cada lado con su texto. «Nos pasa» solo tiene sentido del lado de hoy */

@@ -79,8 +79,8 @@ $$('[data-tab]').forEach(b => { b.onclick = () => lead ? verCaso(b.dataset.tab) 
   if (!quieto) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); const g = $('.casos:not([hidden]) .giro'); setTimeout(() => { if (!tocado) poner(g, true); }, 1300); setTimeout(() => { if (!tocado) poner(g, false); }, 3900); } }, { threshold: .5 }).observe($('.casos:not([hidden]) .giro'));
 }
 { // Qué ve cada puesto: ejemplo de permisos
-  const R = { Mostrador: ['Facturación', 'Clientes', 'Consulta de stock'], Depósito: ['Entregas pendientes', 'Recuentos', 'Transferencias'], Chofer: ['Mis viajes', 'Mis repartos', 'Cobranzas en ruta'], Dueño: ['Todo, con costos', 'y rentabilidad'] };
-  const elegir = k => { $$('#roles .chip').forEach(b => b.setAttribute('aria-pressed', b.textContent === k)); $('#ve').replaceChildren(...R[k].map(x => crear('span', { textContent: x }))); };
+  const R = { Mostrador: 'Facturación, clientes y consulta de stock', Depósito: 'Entregas pendientes, recuentos y transferencias', Chofer: 'Mis viajes, mis repartos y cobranzas en ruta', Dueño: 'Todo, con costos y rentabilidad' };
+  const elegir = k => { $$('#roles .chip').forEach(b => b.setAttribute('aria-pressed', b.textContent === k)); $('#ve').textContent = R[k]; };
   $('#roles').append(...Object.keys(R).map(k => crear('button', { type: 'button', className: 'chip', textContent: k, onclick: () => elegir(k) }))); elegir('Mostrador');
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('.pasos').classList.add('va'); o.disconnect(); } }, { threshold: .4 }).observe($('.pasos'));
 }
